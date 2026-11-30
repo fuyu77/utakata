@@ -24,7 +24,7 @@
     "webpack-remove-empty-scripts": "^1.1.1"
   },
   "devDependencies": {
-    "@biomejs/biome": "2.6.8",
+    "@biomejs/biome": "2.6.9",
     "jsdom": "^31.0.1",
     "vitest": "^5.1.2"
   },
