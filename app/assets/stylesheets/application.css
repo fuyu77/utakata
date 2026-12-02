@@ -241,12 +241,6 @@ label {
   margin-inline-end: 0;
 }
 
-.page-item.active .page-link {
-  background-color: var(--utakata-blue);
-  border-color: var(--utakata-blue);
-}
-
-/* biome-ignore lint/style/noDescendingSpecificity: Bootstrapのスタイルを上書きするため */
 .page-link {
   color: rgba(var(--bs-secondary-rgb));
   margin: -1px 0;
@@ -262,6 +256,11 @@ label {
   color: rgba(var(--bs-secondary-rgb));
   background-color: var(--bs-pagination-hover-bg);
   border-color: var(--bs-pagination-hover-border-color);
+}
+
+.page-item.active .page-link {
+  background-color: var(--utakata-blue);
+  border-color: var(--utakata-blue);
 }
 
 .pagination {
