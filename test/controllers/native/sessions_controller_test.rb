@@ -10,6 +10,7 @@ describe Native::SessionsController do
       get native_session_path
 
       assert_redirected_to new_user_session_path
+      assert_nil flash[:alert]
     end
 
     it 'ログイン済みの場合は認証済みのレスポンスを返す' do
