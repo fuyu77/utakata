@@ -27,7 +27,8 @@ describe BlocksController do
     get user_path(user)
 
     assert_response :success
-    assert_select 'form[action=?]', blocks_path(user_id: user.id), count: 0
+    assert_select '[data-bs-target="#block-confirmation"]', count: 0
+    assert_select '#block-confirmation', count: 0
   end
 
   it 'ブロック時は一度だけ運営に通知し、フィードに戻る' do
@@ -73,11 +74,24 @@ describe BlocksController do
     assert users(:jiro).blocks.exists?(blocked_user: other)
   end
 
-  it '歌人ページに操作を用意し、Webの設定とiOSのマイページから一覧を開ける' do
+  it '投稿数の下のブロックボタンは確認画面を開き、確定時だけ送信する' do
     sign_in user
     get user_path(other)
 
-    assert_select '.vertical-flex .horizontal form[action=?][data-turbo-confirm]', blocks_path(user_id: other.id)
+    assert_select '.vertical-flex button[type="button"][data-bs-target="#block-confirmation"]', text: 'ブロック'
+    assert_select '#block-confirmation #block-title', text: "#{other.name}さんをブロックしますか？"
+    assert_select '#block-confirmation form[action=?] button[type="submit"]', blocks_path(user_id: other.id)
+  end
+
+  it '未ログインではブロック操作を表示しない' do
+    get user_path(other)
+
+    assert_select '[data-bs-target="#block-confirmation"]', count: 0
+    assert_select '#block-confirmation', count: 0
+  end
+
+  it 'Webの設定とiOSのマイページから一覧を開ける' do
+    sign_in user
     get edit_user_registration_path
 
     assert_select 'a[href=?]', blocks_path

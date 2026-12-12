@@ -43,6 +43,11 @@ a:hover {
   vertical-align: baseline !important;
 }
 
+.block-trigger {
+  min-height: 44px;
+  padding-inline: 0.45rem;
+}
+
 .border-primary {
   /* biome-ignore lint/complexity/noImportantStyles: Bootstrapのスタイルを上書きするため */
   border: 1px solid var(--utakata-blue) !important;
