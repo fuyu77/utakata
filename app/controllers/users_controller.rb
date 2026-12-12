@@ -10,6 +10,6 @@ class UsersController < ApplicationController
   def show
     @user = User.visible_to(current_user).find(params.expect(:id))
     @posts = @user.posts.includes(:followings).order(published_at: :desc).page(params[:page])
-    @posts_count = @user.posts.count
+    @posts_count = @posts.total_count
   end
 end
