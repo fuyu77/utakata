@@ -114,13 +114,30 @@ describe BlocksController do
     assert_select '#block-confirmation', count: 0
   end
 
-  it 'Webの設定とiOSのマイページから一覧を開ける' do
+  it 'Webではマイページのその他メニューからブロック一覧を開ける' do
+    sign_in user
+    get user_path(user)
+
+    assert_select '.poet-signature .poet-more', text: 'その他'
+    assert_select '.poet-signature .dropdown-menu a[href=?]', blocks_path, text: 'ブロックした歌人'
+    assert_select 'a[href=?]', blocks_path, count: 1
+  end
+
+  it '設定画面と他人の歌人ページにはブロック一覧へのリンクを表示しない' do
     sign_in user
     get edit_user_registration_path
 
-    assert_select 'a[href=?]', blocks_path
+    assert_select 'a[href=?]', blocks_path, count: 0
+    get user_path(other)
+
+    assert_select 'a[href=?]', blocks_path, count: 0
+  end
+
+  it 'iOSのマイページから引き続きブロック一覧を開ける' do
+    sign_in user
     get user_path(user), headers: native_headers
 
     assert_select '.hotwire-native-only a[href=?]', blocks_path
+    assert_select '.poet-more', count: 0
   end
 end

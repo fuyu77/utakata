@@ -1,5 +1,6 @@
 <%# locals: (user:, blocked:, posts_count:, posts: nil) %>
 <% other_user = current_user && current_user != user %>
+<% web_mypage = current_user == user && !hotwire_native_app? %>
 
 <section id="<%= dom_id(user, :poet_page) %>" class="vertical serif tanka-index text-nowrap pt-4 poet-page" aria-label="投稿した短歌">
   <div class="poet-signature horizontal">
@@ -14,12 +15,20 @@
       <%= render 'blocks/unblock', user: user, from: 'profile' %>
     <% elsif other_user %>
       <%= render 'relationships/follow', user: user, following: current_user.following?(user) %>
+    <% end %>
+    <% if web_mypage || (other_user && !blocked) %>
       <div class="dropdown">
         <button type="button" class="btn dropdown-toggle poet-more" data-bs-toggle="dropdown" aria-expanded="false">その他</button>
         <div class="dropdown-menu dropdown-menu-end shadow-sm">
-          <button type="button" class="dropdown-item py-2" data-bs-toggle="modal" data-bs-target="#block-confirmation" aria-haspopup="dialog">
-            <i class="bi bi-ban me-2" aria-hidden="true"></i>短歌と通知をブロック
-          </button>
+          <% if web_mypage %>
+            <%= link_to blocks_path, class: 'dropdown-item py-2' do %>
+              <i class="bi bi-ban me-2" aria-hidden="true"></i>ブロックした歌人
+            <% end %>
+          <% else %>
+            <button type="button" class="dropdown-item py-2" data-bs-toggle="modal" data-bs-target="#block-confirmation" aria-haspopup="dialog">
+              <i class="bi bi-ban me-2" aria-hidden="true"></i>短歌と通知をブロック
+            </button>
+          <% end %>
         </div>
       </div>
     <% end %>
@@ -37,7 +46,7 @@
       <% end %>
       <div>投稿数<span><%= posts_count %></span></div>
     </div>
-    <% if current_user == user %>
+    <% if current_user == user && hotwire_native_app? %>
       <div class="hotwire-native-only">
         <%= link_to 'ブロックした歌人', blocks_path, class: 'btn btn-sm btn-outline-secondary d-block mb-2' %>
         <%= link_to 'ログアウト', destroy_user_session_path, data: { turbo_method: :delete }, class: 'btn btn-sm btn-outline-primary' %>
