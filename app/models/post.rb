@@ -3,6 +3,8 @@
 class Post < ApplicationRecord
   include SqlQueries
 
+  scope :visible_to, ->(viewer) { where.not(user_id: viewer.blocked_user_ids) if viewer }
+
   acts_as_followable
 
   belongs_to :user

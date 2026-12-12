@@ -26,7 +26,7 @@
     <% if current_user && current_user.id != @user.id %>
       <% if current_user.following?(@user) %>
         <%= render 'relationships/unfollow', user: @user %>
-      <% else %>
+      <% elsif !@user.followings.blocked.exists?(follower: current_user) %>
         <%= render 'relationships/follow', user: @user %>
       <% end %>
     <% end %>

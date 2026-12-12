@@ -1,0 +1,87 @@
+# frozen_string_literal: true
+
+require 'test_helper'
+
+class BlockedUsersVisibilityTest < ActionDispatch::IntegrationTest
+  include Devise::Test::IntegrationHelpers
+
+  setup do
+    @viewer = users(:hanako)
+    @other = users(:taro)
+    @post = posts(:taro_first)
+    @viewer.block_user!(@other)
+    sign_in @viewer
+  end
+
+  test 'ブロックした歌人の短歌を人気・新着・検索・フォロー中・いいねした歌から除外する' do
+    PopularPost.create!(post: @post, position: 1)
+    @viewer.follow(@other)
+    @viewer.follow(@post)
+
+    [root_path, posts_path, posts_search_index_path(keyword: '歌'), timeline_index_path, favorites_path].each do |path|
+      get path
+
+      assert_response :success
+      assert_not_includes response.body, @post.tanka, path
+    end
+
+    @viewer.unblock_user!(@other)
+    get favorites_path
+
+    assert_includes response.body, @post.tanka
+  end
+
+  test '歌人一覧・検索・フォロー関係・いいねした人から除外する' do
+    third = users(:jiro)
+    @other.follow(third)
+    third.follow(@other)
+    @other.follow(posts(:jiro_first))
+
+    [users_path, users_search_index_path(keyword: '太'), users_user_followers_path(third),
+     users_user_followees_path(third), posts_post_followers_path(posts(:jiro_first))].each do |path|
+      get path
+
+      assert_response :success
+      assert_not_includes response.body, @other.name, path
+    end
+  end
+
+  test '直接アクセスしても対象の短歌や歌人を表示しない' do
+    [user_path(@other), post_path(@post), posts_post_followers_path(@post),
+     users_user_followees_path(@other), users_user_followers_path(@other)].each do |path|
+      sign_in @viewer
+      get path
+
+      assert_response :not_found, path
+    end
+  end
+
+  test 'ブロックした歌人からのいいねを通知や未読件数に含めない' do
+    @other.follow(posts(:hanako_first))
+    users(:jiro).follow(@viewer)
+
+    assert_equal 1, Follow.notifications_for(@viewer).where(read: false).count
+    get notifications_path
+
+    assert_not_includes response.body, @other.name
+    assert_includes response.body, users(:jiro).name
+  end
+
+  test '第三者にはブロックがフォローとして見えない' do
+    sign_in users(:jiro)
+    get users_user_followers_path(@viewer)
+
+    assert_not_includes response.body, @other.name
+    get users_user_followees_path(@other)
+
+    assert_not_includes response.body, @viewer.name
+  end
+
+  test '第三者は両者の投稿を読める' do
+    sign_in users(:jiro)
+    get posts_path
+
+    assert_includes response.body, @post.tanka
+    assert_includes response.body, posts(:hanako_first).tanka
+  end
+end
