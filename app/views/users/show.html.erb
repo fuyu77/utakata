@@ -3,68 +3,69 @@
 <% @image_url = @user.avatar.url(:original) %>
 <% other_user = current_user && current_user != @user %>
 
-<div class="poet-page">
-  <section class="poet-profile" aria-labelledby="poet-name">
-    <div class="poet-heading">
-      <%= avatar_image_tag(@user, :original, class: 'rounded') %>
-      <div>
-        <h1 class="serif" id="poet-name"><%= @user.name %></h1>
-        <% if @user.twitter_id.present? %>
-          <a class="poet-social" href="https://x.com/<%= @user.twitter_id %>" target="_blank" rel="noopener noreferrer">
-            <i class="bi bi-twitter" aria-hidden="true"></i> @<%= @user.twitter_id %>
-          </a>
-        <% end %>
-      </div>
-      <% if other_user %>
-        <div class="dropdown ms-auto">
-          <button type="button" class="btn dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false">その他</button>
-          <div class="dropdown-menu dropdown-menu-end shadow-sm">
-            <button type="button" class="dropdown-item py-2" data-bs-toggle="modal"
-                    data-bs-target="#block-confirmation" aria-haspopup="dialog">この歌人をブロック</button>
-          </div>
-        </div>
+<section class="vertical serif tanka-index text-nowrap pt-4" aria-label="投稿した短歌">
+  <div class="poet-signature vertical-flex">
+    <h1 class="m-0">
+      <button type="button" class="poet-details vertical-flex" popovertarget="poet-profile">
+        <%= avatar_image_tag(@user, :small, class: 'rounded') %>
+        <span class="serif"><%= @user.name %></span>
+        <span class="poet-label">プロフィール</span>
+      </button>
+    </h1>
+    <% if other_user %>
+      <% if current_user.following?(@user) %>
+        <%= render 'relationships/unfollow', user: @user %>
+      <% else %>
+        <%= render 'relationships/follow', user: @user %>
+      <% end %>
+    <% end %>
+  </div>
+  <%= paginate @posts %>
+  <%= render 'posts/posts', posts: @posts, show_avatar: false %>
+  <%= paginate @posts %>
+</section>
+
+<section id="poet-profile" popover aria-labelledby="poet-name">
+  <div class="poet-heading">
+    <%= avatar_image_tag(@user, :original, class: 'rounded') %>
+    <div>
+      <h2 class="serif" id="poet-name"><%= @user.name %></h2>
+      <% if @user.twitter_id.present? %>
+        <a class="poet-social" href="https://x.com/<%= @user.twitter_id %>" target="_blank" rel="noopener noreferrer">
+          <i class="bi bi-twitter" aria-hidden="true"></i> @<%= @user.twitter_id %>
+        </a>
       <% end %>
     </div>
+    <button type="button" class="btn-close ms-auto" popovertarget="poet-profile" aria-label="閉じる"></button>
+  </div>
 
-    <% if @user.profile.present? %>
-      <div class="poet-description">
-        <%= simple_format raw(Rinku.auto_link(html_escape(@user.profile), :all, 'target="_blank" rel="noopener noreferrer"')), {}, sanitize: false %>
-      </div>
-    <% end %>
-
-    <div class="poet-relations">
-      <div class="poet-counts">
-        <span><strong><%= @posts_count %></strong>投稿数</span>
-        <%= link_to users_user_followees_path(@user) do %>
-          <strong><%= @user.following_by_type_count('User') %></strong>フォロー
-        <% end %>
-        <%= link_to users_user_followers_path(@user) do %>
-          <%= render 'relationships/followers_count', user: @user %>フォロワー
-        <% end %>
-      </div>
-      <% if other_user %>
-        <% if current_user.following?(@user) %>
-          <%= render 'relationships/unfollow', user: @user %>
-        <% else %>
-          <%= render 'relationships/follow', user: @user %>
-        <% end %>
-      <% end %>
+  <% if @user.profile.present? %>
+    <div class="poet-description">
+      <%= simple_format raw(Rinku.auto_link(html_escape(@user.profile), :all, 'target="_blank" rel="noopener noreferrer"')), {}, sanitize: false %>
     </div>
+  <% end %>
 
-    <% if current_user == @user %>
-      <div class="hotwire-native-only mt-3">
-        <%= link_to 'ブロックした歌人', blocks_path, class: 'btn btn-sm btn-outline-secondary me-2' %>
-        <%= link_to 'ログアウト', destroy_user_session_path, data: { turbo_method: :delete }, class: 'btn btn-sm btn-outline-primary' %>
-      </div>
+  <div class="poet-counts">
+    <span><strong><%= @posts_count %></strong>投稿数</span>
+    <%= link_to users_user_followees_path(@user) do %>
+      <strong><%= @user.following_by_type_count('User') %></strong>フォロー
     <% end %>
-  </section>
+    <%= link_to users_user_followers_path(@user) do %>
+      <%= render 'relationships/followers_count', user: @user %>フォロワー
+    <% end %>
+  </div>
 
-  <section class="poet-poems vertical serif text-nowrap" aria-label="投稿した短歌">
-    <%= paginate @posts %>
-    <%= render 'posts/posts', posts: @posts, show_avatar: false %>
-    <%= paginate @posts %>
-  </section>
-</div>
+  <% if other_user %>
+    <button type="button" class="btn btn-link text-secondary mt-3" popovertarget="poet-profile" popovertargetaction="hide"
+            data-bs-toggle="modal" data-bs-target="#block-confirmation" aria-haspopup="dialog">この歌人をブロック</button>
+  <% end %>
+  <% if current_user == @user %>
+    <div class="hotwire-native-only mt-3">
+      <%= link_to 'ブロックした歌人', blocks_path, class: 'btn btn-sm btn-outline-secondary me-2' %>
+      <%= link_to 'ログアウト', destroy_user_session_path, data: { turbo_method: :delete }, class: 'btn btn-sm btn-outline-primary' %>
+    </div>
+  <% end %>
+</section>
 
 <% if other_user %>
   <%= render 'blocks/confirmation', user: @user %>

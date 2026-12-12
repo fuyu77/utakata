@@ -280,14 +280,61 @@ label {
   border-radius: 0 0 var(--bs-border-radius) var(--bs-border-radius);
 }
 
-.poet-profile {
+.poet-signature {
+  margin-block: 0.75rem 0.25rem;
+}
+
+.poet-details {
+  writing-mode: vertical-rl;
+  background: transparent;
+  border: 0;
+  padding: 0;
+  min-width: 44px;
+  font-size: 1.25rem;
+  gap: 1rem;
+}
+
+.poet-details img {
+  width: 2.5rem;
+  height: 2.5rem;
+  object-fit: cover;
+}
+
+.poet-details .serif {
+  max-inline-size: min(10em, 30vh);
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.poet-label {
+  color: #0077ab;
+  font: 0.9375rem var(--bs-body-font-family);
+}
+
+.poet-details:hover .poet-label {
+  text-decoration: underline;
+}
+
+.poet-follow .btn {
+  min-width: 44px;
+  padding: 0.75rem 0.5rem;
+}
+
+#poet-profile {
+  width: min(26rem, 94vw);
+  max-height: 90dvh;
+  margin: auto;
   padding: 1.25rem;
-  border-bottom: 1px solid #dce5ea;
+  border: 1px solid #dce5ea;
+  border-radius: var(--bs-border-radius);
   overflow-wrap: anywhere;
 }
 
+#poet-profile::backdrop {
+  background: rgb(0 0 0 / 35%);
+}
+
 .poet-heading,
-.poet-relations,
 .poet-counts {
   display: flex;
   align-items: center;
@@ -300,7 +347,7 @@ label {
   object-fit: cover;
 }
 
-.poet-heading h1 {
+.poet-heading h2 {
   font-size: 1.375rem;
   line-height: 1.4;
   margin: 0;
@@ -309,18 +356,6 @@ label {
 .poet-social {
   font-size: 0.875rem;
   color: #41677b;
-}
-
-.poet-heading .dropdown-toggle {
-  color: #4f606c;
-  min-height: 44px;
-  padding-inline: 0.5rem;
-  white-space: nowrap;
-}
-
-.poet-heading .dropdown-toggle:hover,
-.poet-heading .dropdown-toggle[aria-expanded="true"] {
-  background: #eef5f9;
 }
 
 .poet-description {
@@ -333,14 +368,8 @@ label {
   margin: 0;
 }
 
-.poet-relations {
-  margin-top: 1rem;
-  flex-wrap: wrap;
-  justify-content: space-between;
-}
-
 .poet-counts {
-  flex: 3 1 auto;
+  margin-top: 1.25rem;
   justify-content: space-around;
   gap: 0.25rem;
   text-align: center;
@@ -357,72 +386,10 @@ label {
   text-decoration: underline;
 }
 
-.poet-follow {
-  flex: 1 0 6.5rem;
-}
-
 .poet-counts strong {
   display: block;
   font-size: 1.125rem;
   font-weight: 500;
-}
-
-.poet-relations .btn {
-  width: 100%;
-  min-width: 6.5rem;
-  min-height: 44px;
-  padding: 0.55rem 0.15rem;
-}
-
-.poet-poems {
-  width: 100%;
-  overflow-x: auto;
-  padding: 1.5rem 0;
-}
-
-.poet-poems .p {
-  margin-block: 1.85rem;
-}
-
-@media (max-width: 359px) {
-  .poet-profile {
-    padding: 1rem;
-  }
-
-  .poet-heading,
-  .poet-relations {
-    gap: 0.5rem;
-  }
-}
-
-@media (min-width: 768px) {
-  .poet-page {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) 23rem;
-    align-items: start;
-    padding: 2rem 0;
-  }
-
-  .poet-profile {
-    grid-column: 2;
-    border: none;
-    border-left: 1px solid #dce5ea;
-    padding: 0 1.75rem 1.5rem;
-  }
-
-  .poet-relations,
-  .poet-relations .btn {
-    display: block;
-  }
-
-  .poet-relations .btn {
-    margin-top: 1.25rem;
-  }
-
-  .poet-poems {
-    grid-area: 1 / 1;
-    padding: 0 0 1rem;
-  }
 }
 
 .serif {
