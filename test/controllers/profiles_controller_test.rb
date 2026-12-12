@@ -26,7 +26,9 @@ describe ProfilesController do
     assert_select 'a[href=?]', edit_profile_path, count: 0
     get user_path(user)
 
-    assert_select '.poet-signature a[href=?]', edit_profile_path, text: 'プロフィール編集'
+    assert_select '.poet-signature a[href=?][aria-label="プロフィール編集"]', edit_profile_path, text: '編集' do
+      assert_select 'i.bi-pencil[aria-hidden="true"]'
+    end
   end
 
   it 'アイコンを選ぶとプロフィールを送信できる' do
