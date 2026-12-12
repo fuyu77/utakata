@@ -1,10 +1,9 @@
 # frozen_string_literal: true
 
 class User < ApplicationRecord
+  include Followable
+  include Follower
   include SqlQueries
-
-  acts_as_followable
-  acts_as_follower
 
   devise :database_authenticatable,
          :registerable,
