@@ -281,43 +281,48 @@ label {
 }
 
 .poet-signature {
-  margin-block: 0.75rem 0.25rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: max-content;
+  margin-right: 0.75rem;
+  font-family: var(--bs-body-font-family);
 }
 
-.poet-details {
-  writing-mode: vertical-rl;
-  background: transparent;
-  border: 0;
-  padding: 0;
-  min-width: 44px;
-  font-size: 1.25rem;
-  gap: 1rem;
-}
-
-.poet-details img {
-  width: 2.5rem;
-  height: 2.5rem;
+.poet-signature img {
+  width: 3.5rem;
+  height: 3.5rem;
   object-fit: cover;
 }
 
-.poet-details .serif {
+.poet-signature h1 {
+  font-size: 1.25rem;
+  margin: 1rem 0 0.5rem;
   max-inline-size: min(10em, 30vh);
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
-.poet-label {
-  color: #0077ab;
-  font: 0.9375rem var(--bs-body-font-family);
+.poet-label,
+.poet-follow .btn {
+  min-width: 6.75rem;
+  min-height: 44px;
+  padding: 0.5rem 0.625rem;
+  font-size: 0.875rem;
 }
 
-.poet-details:hover .poet-label {
+.poet-label {
+  margin-bottom: 0.25rem;
+  background: transparent;
+  border: 0;
+  color: #0077ab;
   text-decoration: underline;
+  text-underline-offset: 0.2em;
 }
 
 .poet-follow .btn {
-  min-width: 44px;
-  padding: 0.75rem 0.5rem;
+  display: grid;
+  place-items: center;
 }
 
 #poet-profile {

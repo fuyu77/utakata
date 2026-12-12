@@ -78,7 +78,7 @@ describe BlocksController do
     sign_in user
     get user_path(other)
 
-    assert_select 'button[popovertarget="poet-profile"] .poet-label', text: 'プロフィール'
+    assert_select '.poet-signature.horizontal button[popovertarget="poet-profile"]', text: 'プロフィール'
     assert_select '#poet-profile[popover] button[data-bs-target="#block-confirmation"]', text: 'この歌人をブロック'
     assert_select '#block-confirmation #block-title', text: "#{other.name}さんをブロックしますか？"
     assert_select '#block-confirmation form[action=?] button[type="submit"]', blocks_path(user_id: other.id)

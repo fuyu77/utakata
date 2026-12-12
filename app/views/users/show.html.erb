@@ -4,14 +4,10 @@
 <% other_user = current_user && current_user != @user %>
 
 <section class="vertical serif tanka-index text-nowrap pt-4" aria-label="投稿した短歌">
-  <div class="poet-signature vertical-flex">
-    <h1 class="m-0">
-      <button type="button" class="poet-details vertical-flex" popovertarget="poet-profile">
-        <%= avatar_image_tag(@user, :small, class: 'rounded') %>
-        <span class="serif"><%= @user.name %></span>
-        <span class="poet-label">プロフィール</span>
-      </button>
-    </h1>
+  <div class="poet-signature horizontal">
+    <%= avatar_image_tag(@user, :original, class: 'rounded') %>
+    <h1 class="vertical serif"><%= @user.name %></h1>
+    <button type="button" class="poet-label" popovertarget="poet-profile">プロフィール</button>
     <% if other_user %>
       <% if current_user.following?(@user) %>
         <%= render 'relationships/unfollow', user: @user %>
