@@ -3,6 +3,8 @@
   --utakata-blue-hover: #00a9f2;
   --utakata-blue-hover-light: #00b2ff;
   --utakata-blue-hover-super-light: #e5f7ff;
+  --utakata-outline-text: color-mix(in srgb, var(--utakata-blue) 78%, black);
+  --utakata-outline-border: color-mix(in srgb, var(--utakata-blue) 47%, white);
   --utakata-green: #3eb370;
   --utakata-green-hover: #47cc7e;
   --utakata-red: #e60033;
@@ -58,6 +60,14 @@ a:hover {
   color: white;
   background-color: var(--utakata-blue-hover);
   border-color: var(--utakata-blue-hover);
+}
+
+.btn-profile-cancel {
+  --bs-btn-color: var(--utakata-outline-text);
+  --bs-btn-border-color: var(--utakata-outline-border);
+  --bs-btn-hover-color: var(--utakata-outline-text);
+  --bs-btn-hover-bg: var(--utakata-blue-hover-super-light);
+  --bs-btn-hover-border-color: var(--utakata-blue);
 }
 
 .btn-primary-reversed {
@@ -317,8 +327,8 @@ label {
   position: relative;
   min-height: 2.25rem;
   font: 500 0.875rem / 1.4 var(--bs-body-font-family);
-  color: color-mix(in srgb, var(--utakata-blue) 78%, black);
-  border: 1px solid color-mix(in srgb, var(--utakata-blue) 47%, white);
+  color: var(--utakata-outline-text);
+  border: 1px solid var(--utakata-outline-border);
   border-radius: var(--bs-border-radius);
 }
 
