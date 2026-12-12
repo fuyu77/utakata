@@ -50,7 +50,6 @@ class PopularPost < ApplicationRecord
           INNER JOIN follows
             ON follows.followable_id = posts.id
            AND follows.followable_type = 'Post'
-           AND follows.follower_type = 'User'
            AND follows.created_at >= :one_day_ago
           WHERE NOT EXISTS (
             SELECT 1
@@ -58,7 +57,6 @@ class PopularPost < ApplicationRecord
             INNER JOIN posts returned_followed_posts
               ON returned_followed_posts.id = returned_follows.followable_id
             WHERE returned_follows.followable_type = 'Post'
-              AND returned_follows.follower_type = 'User'
               AND returned_follows.follower_id = posts.user_id
               AND returned_follows.created_at >= :seven_days_ago
               AND returned_followed_posts.user_id = follows.follower_id
