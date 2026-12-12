@@ -114,7 +114,7 @@ seed_post_ids = Post.where(user_id: seed_user_ids).ids
 
 ApplicationRecord.transaction do
   unless seed_user_ids.empty?
-    Follow.where(follower_type: 'User', follower_id: seed_user_ids)
+    Follow.where(follower_id: seed_user_ids)
           .or(Follow.where(followable_type: 'Post', followable_id: seed_post_ids))
           .delete_all
     PopularPost.where(post_id: seed_post_ids).delete_all
@@ -164,12 +164,10 @@ ApplicationRecord.transaction do
 
     {
       follower_id: follower.id,
-      follower_type: 'User',
       followable_id: followable.id,
       followable_type: 'User',
       user_id: followable.id,
       read: index.odd?,
-      blocked: false,
       created_at:,
       updated_at: created_at
     }
@@ -183,12 +181,10 @@ ApplicationRecord.transaction do
 
       {
         follower_id: follower.id,
-        follower_type: 'User',
         followable_id: post.id,
         followable_type: 'Post',
         user_id: post.user_id,
         read: index.odd?,
-        blocked: false,
         created_at:,
         updated_at: created_at
       }
