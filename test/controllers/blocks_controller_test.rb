@@ -46,6 +46,7 @@ describe BlocksController do
     post blocks_path(user_id: other.id)
 
     assert_redirected_to root_path
+    assert_equal 'ブロックしました', flash[:notice]
   end
 
   it '運営宛のメールにブロックした人のIDと対象のURLを含める' do
@@ -66,7 +67,7 @@ describe BlocksController do
     users(:jiro).block_user!(other)
     get blocks_path
 
-    assert_select 'form[action=?]', block_path(other)
+    assert_select 'form[action=?] button', block_path(other), text: 'ブロックを解除'
     delete block_path(other)
     follow_redirect!
 
@@ -78,10 +79,25 @@ describe BlocksController do
     sign_in user
     get user_path(other)
 
-    assert_select '.poet-signature.horizontal button[popovertarget="poet-profile"]', text: 'プロフィール'
-    assert_select '#poet-profile[popover] button[data-bs-target="#block-confirmation"]', text: 'この歌人をブロック'
-    assert_select '#block-confirmation #block-title', text: "#{other.name}さんをブロックしますか？"
+    assert_select '.poet-signature.horizontal button[data-bs-toggle="dropdown"]', text: 'その他'
+    assert_select '.dropdown-menu button[data-bs-target="#block-confirmation"]', text: '短歌と通知をブロック'
+    assert_select '#block-confirmation #block-title', text: "#{other.name}さんの短歌と通知をブロックしますか？"
+    assert_select '#block-description p', count: 2
+    assert_select '#block-description p', text: 'この歌人の短歌と通知が、あなたの画面に表示されなくなります。'
+    assert_select '#block-description p', text: '相手は引き続きあなたの短歌を読めます。'
     assert_select '#block-confirmation form[action=?] button[type="submit"]', blocks_path(user_id: other.id)
+  end
+
+  it '自己紹介と件数はメニューを開かずに読める' do
+    other.update!(profile: '海の近くで暮らしています。')
+    get user_path(other)
+
+    assert_select '.poet-page > .poet-description p', text: other.profile
+    assert_select '.poet-signature > .poet-counts' do
+      assert_select 'a[href=?] span', users_user_followees_path(other), text: other.following_by_type_count('User').to_s
+      assert_select 'a[href=?] span', users_user_followers_path(other), text: other.followers_count.to_s
+      assert_select 'div span', text: other.posts.count.to_s
+    end
   end
 
   it '未ログインではブロック操作を表示しない' do
