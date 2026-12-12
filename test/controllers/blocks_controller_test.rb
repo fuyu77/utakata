@@ -45,7 +45,7 @@ describe BlocksController do
     post blocks_path(user_id: other.id), as: :turbo_stream
 
     assert_response :success
-    assert_select 'turbo-stream[action="replace"][target=?] .unblock-button', "poet_page_user_#{other.id}"
+    assert_select 'turbo-stream[action="replace"][target=?] button', "poet_page_user_#{other.id}", text: 'ブロックを解除'
     assert_not_includes response.body, posts(:taro_first).tanka
   end
 
@@ -66,6 +66,17 @@ describe BlocksController do
 
     assert_redirected_to user_path(other)
     assert_equal 'ブロックしました', flash[:notice]
+  end
+
+  it 'ブロック一覧のアイコンと歌人名から歌人ページを開ける' do
+    sign_in user
+    user.block_user!(other)
+    get blocks_path
+
+    assert_select '.list-group-item a[href=?]', user_path(other) do
+      assert_select 'img[alt=""]'
+      assert_select 'span', text: other.name
+    end
   end
 
   it '自分のブロックだけを一覧から解除できる' do
@@ -114,13 +125,30 @@ describe BlocksController do
     assert_select '#block-confirmation', count: 0
   end
 
-  it 'Webの設定とiOSのマイページから一覧を開ける' do
+  it 'Webではマイページのその他メニューからブロック一覧を開ける' do
+    sign_in user
+    get user_path(user)
+
+    assert_select '.poet-signature .poet-more', text: 'その他'
+    assert_select '.poet-signature .dropdown-menu a[href=?]', blocks_path, text: 'ブロックした歌人'
+    assert_select 'a[href=?]', blocks_path, count: 1
+  end
+
+  it '設定画面と他人の歌人ページにはブロック一覧へのリンクを表示しない' do
     sign_in user
     get edit_user_registration_path
 
-    assert_select 'a[href=?]', blocks_path
+    assert_select 'a[href=?]', blocks_path, count: 0
+    get user_path(other)
+
+    assert_select 'a[href=?]', blocks_path, count: 0
+  end
+
+  it 'iOSのマイページから引き続きブロック一覧を開ける' do
+    sign_in user
     get user_path(user), headers: native_headers
 
     assert_select '.hotwire-native-only a[href=?]', blocks_path
+    assert_select '.poet-more', count: 0
   end
 end

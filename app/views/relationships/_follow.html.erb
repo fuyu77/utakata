@@ -1,5 +1,6 @@
 <% path = following ? relationship_path(user) : relationships_path(user_id: user.id) %>
-<%= link_to path, id: dom_id(user, :follow), class: class_names('poet-follow', 'is-following': following), role: 'button',
+<%= link_to path, id: dom_id(user, :follow), role: 'button',
+                  class: class_names('btn btn-utakata-outline poet-action poet-follow', 'is-following': following),
                   aria: { label: following ? 'フォロー中。フォローを解除' : 'フォロー', pressed: following },
                   data: { turbo_method: following ? :delete : :post } do %>
   <span class="poet-follow-mark" aria-hidden="true">

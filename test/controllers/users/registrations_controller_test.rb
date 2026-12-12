@@ -52,15 +52,27 @@ describe Users::RegistrationsController do
     end
   end
 
+  describe '#edit' do
+    it '設定はメールを初期表示し、パスワードと退会のタブを残す' do
+      sign_in users(:hanako)
+      get edit_user_registration_path
+
+      assert_equal %w[メール パスワード 退会], css_select('[role="tab"]').map(&:text)
+      assert_select '#mail.show.active input[name="user[email]"]'
+      assert_select '#profile, #user_avatar, #user_name, #user_profile, #user_twitter_id', count: 0
+    end
+  end
+
   describe '#update' do
-    it '現在のパスワードなしでユーザー情報を更新する' do
+    it '現在のパスワードなしでパスワードを更新する' do
       user = users(:hanako)
       sign_in user
 
-      patch user_registration_path, params: { user: { name: '更新した名前' } }
+      patch user_registration_path,
+            params: { user: { password: 'changed-password', password_confirmation: 'changed-password' } }
 
       assert_redirected_to edit_user_registration_path
-      assert_equal '更新した名前', user.reload.name
+      assert user.reload.valid_password?('changed-password')
     end
 
     it '更新に失敗した場合はバリデーションエラーをトーストで表示する' do
@@ -68,12 +80,12 @@ describe Users::RegistrationsController do
       sign_in user
 
       patch user_registration_path,
-            params: { user: { twitter_id: 'utakata@tanka' } },
+            params: { user: { password: 'short' } },
             headers: { 'Accept' => Mime[:turbo_stream].to_s }
 
       assert_response :unprocessable_content
       assert_select 'turbo-stream[action="replace"][target="toast"]'
-      assert_select '.toast-body', text: /Twitterアカウントの形式が正しくありません/
+      assert_select '.toast-body', text: /パスワード/
     end
   end
 
