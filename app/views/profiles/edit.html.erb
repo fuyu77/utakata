@@ -5,10 +5,9 @@
   <%= form_with model: current_user, url: profile_path, data: { controller: 'user' } do |f| %>
     <div class="mb-3 mt-3">
       <%= f.label :avatar %><br>
-      <%= avatar_image_tag(current_user, :original, class: 'rounded me-2') %>
+      <%= avatar_image_tag(current_user, :original, class: 'd-block mb-2 rounded') %>
       <%= f.file_field :avatar, accept: 'image/*', data: { action: 'change->user#submit' } %>
       <%= f.label :avatar, 'ファイル選択', class: 'btn btn-sm btn-primary' %>
-      <div class="form-text">画像を選ぶと、入力中の内容も一緒に保存されます。</div>
     </div>
     <div class="form-floating mb-3">
       <%= f.text_field :name, class: 'form-control', placeholder: 'Utakata' %>
