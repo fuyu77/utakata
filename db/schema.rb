@@ -15,13 +15,13 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_12_040000) do
   enable_extension "pg_catalog.plpgsql"
 
   create_table "blocks", force: :cascade do |t|
-    t.bigint "blocker_id", null: false
+    t.bigint "blocker_user_id", null: false
     t.bigint "blocked_user_id", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["blocked_user_id"], name: "index_blocks_on_blocked_user_id"
-    t.index ["blocker_id", "blocked_user_id"], name: "index_blocks_on_blocker_id_and_blocked_user_id", unique: true
-    t.check_constraint "blocker_id <> blocked_user_id", name: "blocks_prevent_self_block"
+    t.index ["blocker_user_id", "blocked_user_id"], name: "index_blocks_on_blocker_user_id_and_blocked_user_id", unique: true
+    t.check_constraint "blocker_user_id <> blocked_user_id", name: "blocks_prevent_self_block"
   end
 
   create_table "follows", force: :cascade do |t|
@@ -87,7 +87,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_12_040000) do
   end
 
   add_foreign_key "blocks", "users", column: "blocked_user_id", on_delete: :cascade
-  add_foreign_key "blocks", "users", column: "blocker_id", on_delete: :cascade
+  add_foreign_key "blocks", "users", column: "blocker_user_id", on_delete: :cascade
   add_foreign_key "follows", "users", on_delete: :cascade
   add_foreign_key "popular_posts", "posts", on_delete: :cascade
   add_foreign_key "posts", "users", on_delete: :cascade

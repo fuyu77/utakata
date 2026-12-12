@@ -17,7 +17,7 @@ class User < ApplicationRecord
 
   normalizes :twitter_id, with: ->(twitter_id) { twitter_id.delete_prefix('@') }
 
-  has_many :blocks, foreign_key: :blocker_id, inverse_of: :blocker, dependent: :delete_all
+  has_many :blocks, foreign_key: :blocker_user_id, inverse_of: :blocker_user, dependent: :delete_all
   has_many :posts, dependent: :destroy
   has_attached_file :avatar,
                     styles: { original: '225x225#', medium: '105x105#', small: '60x60#' },
