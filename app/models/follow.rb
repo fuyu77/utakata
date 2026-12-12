@@ -1,8 +1,8 @@
 # frozen_string_literal: true
 
 class Follow < ApplicationRecord
-  extend ActsAsFollower::FollowerLib
-  extend ActsAsFollower::FollowScopes
+  scope :blocked, -> { where(blocked: true) }
+  scope :unblocked, -> { where(blocked: false) }
 
   scope :notifications_for, lambda { |user|
     unblocked.where(user_id: user.id).where.not(follower_id: user.blocked_user_ids)

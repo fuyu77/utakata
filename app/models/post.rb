@@ -1,11 +1,10 @@
 # frozen_string_literal: true
 
 class Post < ApplicationRecord
+  include Followable
   include SqlQueries
 
   scope :visible_to, ->(viewer) { where.not(user_id: viewer.blocked_user_ids) if viewer }
-
-  acts_as_followable
 
   belongs_to :user
   has_one :popular_post, dependent: :destroy

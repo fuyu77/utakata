@@ -1,12 +1,11 @@
 # frozen_string_literal: true
 
 class User < ApplicationRecord
+  include Followable
+  include Follower
   include SqlQueries
 
   scope :visible_to, ->(viewer) { where.not(id: viewer.blocked_user_ids) if viewer }
-
-  acts_as_followable
-  acts_as_follower
 
   devise :database_authenticatable,
          :registerable,
