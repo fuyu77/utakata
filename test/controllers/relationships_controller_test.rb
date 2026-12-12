@@ -11,15 +11,24 @@ describe RelationshipsController do
     sign_in @user
   end
 
-  it 'フォローと解除のリクエストで相手からのブロックを上書きしない' do
+  it 'ブロックされた側からもフォローでき、相手には通知を表示しない' do
     @followee.block_user!(@user)
+    get user_path(@followee)
 
+    assert_select 'a[href=?]', relationships_path(user_id: @followee.id), text: 'フォロー'
     post relationships_path, params: { user_id: @followee.id }, as: :turbo_stream
 
-    assert_response :forbidden
+    assert @user.following?(@followee)
+    assert_empty Follow.notifications_for(@followee)
+  end
+
+  it 'ブロックされた側がフォローを外してもブロックは残る' do
+    @user.follow(@followee)
+    @followee.block_user!(@user)
     delete relationship_path(@followee), as: :turbo_stream
 
-    assert @followee.followings.blocked.exists?(follower: @user)
+    assert_not @user.following?(@followee)
+    assert @followee.blocks.exists?(blocked_user: @user)
   end
 
   describe '#create' do

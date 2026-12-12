@@ -5,7 +5,7 @@ module Follower
   extend ActiveSupport::Concern
 
   included do
-    has_many :follows, as: :follower, dependent: :destroy
+    has_many :follows, foreign_key: :follower_id, inverse_of: :follower, dependent: :destroy
   end
 
   def follow(followable)
@@ -17,18 +17,18 @@ module Follower
   end
 
   def stop_following(followable)
-    follows.unblocked.find_by(followable: followable)&.destroy
+    follows.find_by(followable: followable)&.destroy
   end
 
   def following?(followable)
-    follows.unblocked.exists?(followable: followable)
+    follows.exists?(followable: followable)
   end
 
   def following_by_type(followable_type)
-    followable_type.constantize.joins(:followings).where(follows: { follower: self, blocked: false })
+    followable_type.constantize.joins(:followings).where(follows: { follower: self })
   end
 
   def following_by_type_count(followable_type)
-    follows.unblocked.where(followable_type: followable_type).count
+    follows.where(followable_type: followable_type).count
   end
 end

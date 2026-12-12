@@ -14,7 +14,7 @@
     </button>
     <div class="dropdown-menu dropdown-menu-end">
       <%= button_to 'この歌人をブロックする', blocks_path(user_id: @user.id), class: 'dropdown-item',
-                    form: { data: { turbo_action: 'replace', turbo_confirm: "この歌人をブロックしますか？\nこの歌人の短歌や通知が非表示になり、相手からのフォローが外れます。解除してもフォローは元に戻りません。\n運営に通知します。相手には通知しません。" } } %>
+                    form: { data: { turbo_action: 'replace', turbo_confirm: "この歌人をブロックしますか？\nあなたの画面でこの歌人の短歌や通知を非表示にします。お互いのフォローやいいねはそのままです。\n運営に通知します。相手には通知しません。" } } %>
     </div>
   </div>
 <% end %>
@@ -37,7 +37,7 @@
     <% if current_user && current_user.id != @user.id %>
       <% if current_user.following?(@user) %>
         <%= render 'relationships/unfollow', user: @user %>
-      <% elsif !@user.followings.blocked.exists?(follower: current_user) %>
+      <% else %>
         <%= render 'relationships/follow', user: @user %>
       <% end %>
     <% end %>

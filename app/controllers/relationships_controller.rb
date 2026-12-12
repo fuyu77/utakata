@@ -7,8 +7,7 @@ class RelationshipsController < ApplicationController
     @user = User.visible_to(current_user).find(params.expect(:user_id))
     return if current_user.following?(@user)
 
-    return head :forbidden if current_user.follow(@user)&.blocked?
-
+    current_user.follow(@user)
     flash.now[:notice] = 'フォローしました'
     respond_to { |format| format.turbo_stream }
   end

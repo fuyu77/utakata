@@ -9,6 +9,6 @@ module Followable
   end
 
   def followers_count
-    followings.unblocked.count
+    followings.count
   end
 end

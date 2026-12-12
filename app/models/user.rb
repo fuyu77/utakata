@@ -17,6 +17,7 @@ class User < ApplicationRecord
 
   normalizes :twitter_id, with: ->(twitter_id) { twitter_id.delete_prefix('@') }
 
+  has_many :blocks, foreign_key: :blocker_id, inverse_of: :blocker, dependent: :delete_all
   has_many :posts, dependent: :destroy
   has_attached_file :avatar,
                     styles: { original: '225x225#', medium: '105x105#', small: '60x60#' },
@@ -30,24 +31,20 @@ class User < ApplicationRecord
             length: { maximum: 15 },
             format: { with: /\A[0-9A-Za-z_]+\z/, allow_blank: true }
 
-  # ブロックは相手から自分へのフォローと同じ行に記録する。
   def block_user!(user)
-    return false if self == user
+    return if self == user
 
-    with_lock do
-      relationship = followings.find_or_initialize_by(follower: user)
-      next false if relationship.blocked?
-
-      relationship.update!(user_id: id, blocked: true, read: true)
-    end
+    block = blocks.find_or_create_by!(blocked_user: user)
+    block if block.previously_new_record?
   end
 
   def unblock_user!(user)
-    followings.blocked.find_by(follower: user)&.destroy!
+    block = blocks.find_by(blocked_user: user)
+    blocks.destroy(block) if block
   end
 
   def blocked_user_ids
-    followings.blocked.where(follower_type: 'User').select(:follower_id)
+    blocks.select(:blocked_user_id)
   end
 
   def update_without_current_password(params, *)

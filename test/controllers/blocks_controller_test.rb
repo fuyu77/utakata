@@ -70,7 +70,7 @@ describe BlocksController do
     follow_redirect!
 
     assert_includes response.body, 'ブロックした歌人はいません'
-    assert users(:jiro).followings.blocked.exists?(follower: other)
+    assert users(:jiro).blocks.exists?(blocked_user: other)
   end
 
   it '歌人ページに操作を用意し、Webの設定とiOSのマイページから一覧を開ける' do

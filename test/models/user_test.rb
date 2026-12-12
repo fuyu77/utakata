@@ -11,33 +11,40 @@ describe User do
       assert user.block_user!(other)
       assert_not user.block_user!(other)
       assert_not user.block_user!(user)
-      assert_equal [other.id], user.blocked_user_ids.pluck(:follower_id)
+      assert_equal [other.id], user.blocks.pluck(:blocked_user_id)
       assert_equal 0, user.followers_count
     end
 
-    it '相手からのフォローだけをブロックに変え、解除しても元に戻さない' do
+    it 'ブロック中も解除後も相互フォローと双方のいいねを変更しない' do
       user.follow(other)
       other.follow(user)
+      user.follow(posts(:taro_first))
+      other.follow(posts(:hanako_first))
+      before = Follow.order(:id).map(&:attributes)
 
-      assert_no_difference 'Follow.count' do
-        user.block_user!(other)
-      end
-      assert_not other.following?(user)
-      assert user.following?(other)
+      user.block_user!(other)
 
+      assert_equal before, Follow.order(:id).map(&:attributes)
       user.unblock_user!(other)
 
-      assert_not other.following?(user)
-      other.follow(user)
-
-      assert other.following?(user)
+      assert_equal before, Follow.order(:id).map(&:attributes)
     end
 
-    it 'ブロックしていない相手のフォローを解除操作で削除しない' do
-      other.follow(user)
+    it '一方のブロック解除で逆方向のブロックは解除されない' do
+      user.block_user!(other)
+      other.block_user!(user)
       user.unblock_user!(other)
 
-      assert other.following?(user)
+      assert_empty user.blocks
+      assert other.blocks.exists?(blocked_user: user)
+    end
+
+    it '退会すると両方向のブロックが消える' do
+      user.block_user!(other)
+      other.block_user!(user)
+      user.destroy!
+
+      assert_empty Block.all
     end
   end
 

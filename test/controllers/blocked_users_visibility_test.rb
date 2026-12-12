@@ -67,6 +67,59 @@ class BlockedUsersVisibilityTest < ActionDispatch::IntegrationTest
     assert_includes response.body, users(:jiro).name
   end
 
+  test '通知を開いても非表示のいいねは解除後まで未読のまま残る' do
+    hidden = @other.follow(posts(:hanako_first))
+    visible = users(:jiro).follow(@viewer)
+    get notifications_path
+
+    assert_not hidden.reload.read?
+    assert_predicate visible.reload, :read?
+
+    @viewer.unblock_user!(@other)
+
+    assert_equal [hidden], Follow.notifications_for(@viewer).where(read: false).to_a
+  end
+
+  test 'ブロックされた側は投稿を読んでいいねでき、ブロックした側の通知には出ない' do
+    sign_in @other
+    target = posts(:hanako_first)
+    get post_path(target)
+
+    assert_response :success
+    post favorites_path(post_id: target.id), as: :turbo_stream
+
+    assert @other.following?(target)
+    assert_empty Follow.notifications_for(@viewer)
+  end
+
+  test 'ログアウトすると公開されている短歌を読める' do
+    sign_out @viewer
+    get post_path(@post)
+
+    assert_response :success
+    assert_includes response.body, @post.tanka
+  end
+
+  test '解除すると相互フォローといいねがそのまま一覧に戻る' do
+    @viewer.follow(@other)
+    @other.follow(@viewer)
+    @other.follow(posts(:hanako_first))
+    paths = [users_user_followers_path(@viewer), users_user_followees_path(@viewer),
+             posts_post_followers_path(posts(:hanako_first))]
+    paths.each do |path|
+      get path
+
+      assert_not_includes response.body, @other.name
+    end
+
+    @viewer.unblock_user!(@other)
+    paths.each do |path|
+      get path
+
+      assert_includes response.body, @other.name
+    end
+  end
+
   test '第三者にはブロックがフォローとして見えない' do
     sign_in users(:jiro)
     get users_user_followers_path(@viewer)

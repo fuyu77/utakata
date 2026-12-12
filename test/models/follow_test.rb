@@ -41,13 +41,9 @@ describe Follow do
     assert_nil user.stop_following(author)
   end
 
-  it 'ブロック状態の行をフォロー中とみなさず、フォロー解除でも削除しない' do
-    user.follow(author).update!(blocked: true)
-    user.stop_following(author)
-
-    assert_not user.following?(author)
-    assert_equal 0, user.following_by_type_count('User')
-    assert_equal 1, user.follows.count
+  it 'フォローといいねの操作元はどちらも歌人として取得できる' do
+    assert_equal user, user.follow(author).reload.follower
+    assert_equal user, user.follow(post).reload.follower
   end
 
   it '短歌を削除するとその短歌のいいねだけが消える' do

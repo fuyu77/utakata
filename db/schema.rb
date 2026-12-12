@@ -10,25 +10,31 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_04_26_000000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_12_040000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
+  create_table "blocks", force: :cascade do |t|
+    t.bigint "blocker_id", null: false
+    t.bigint "blocked_user_id", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["blocked_user_id"], name: "index_blocks_on_blocked_user_id"
+    t.index ["blocker_id", "blocked_user_id"], name: "index_blocks_on_blocker_id_and_blocked_user_id", unique: true
+    t.check_constraint "blocker_id <> blocked_user_id", name: "blocks_prevent_self_block"
+  end
+
   create_table "follows", force: :cascade do |t|
-    t.boolean "blocked", default: false, null: false
     t.datetime "created_at", precision: nil, null: false
     t.bigint "followable_id", null: false
     t.string "followable_type", null: false
     t.bigint "follower_id", null: false
-    t.string "follower_type", null: false
     t.boolean "read", default: false, null: false
     t.datetime "updated_at", precision: nil, null: false
     t.bigint "user_id", null: false
     t.index ["followable_id", "followable_type"], name: "fk_followables"
     t.index ["followable_type", "followable_id"], name: "index_follows_on_followable_type_and_followable_id"
-    t.index ["follower_id", "follower_type", "followable_id", "followable_type"], name: "index_follows_on_follower_and_followable", unique: true
-    t.index ["follower_id", "follower_type"], name: "fk_follows"
-    t.index ["follower_type", "follower_id"], name: "index_follows_on_follower_type_and_follower_id"
+    t.index ["follower_id", "followable_type", "followable_id"], name: "index_follows_on_follower_id_and_target", unique: true
     t.index ["user_id"], name: "index_follows_on_user_id"
   end
 
@@ -80,6 +86,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_04_26_000000) do
     t.index ["reset_password_token"], name: "index_users_on_reset_password_token", unique: true
   end
 
+  add_foreign_key "blocks", "users", column: "blocked_user_id", on_delete: :cascade
+  add_foreign_key "blocks", "users", column: "blocker_id", on_delete: :cascade
   add_foreign_key "follows", "users", on_delete: :cascade
   add_foreign_key "popular_posts", "posts", on_delete: :cascade
   add_foreign_key "posts", "users", on_delete: :cascade
