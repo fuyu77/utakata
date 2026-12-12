@@ -307,6 +307,7 @@ label {
 }
 
 .poet-follow,
+.poet-edit,
 .poet-signature .unblock-button {
   position: relative;
   min-width: 6.625rem;
@@ -322,7 +323,14 @@ label {
   background-color: white;
 }
 
+.poet-edit {
+  display: grid;
+  place-items: center;
+  padding-inline: 0.5rem;
+}
+
 .poet-follow::after,
+.poet-edit::after,
 .poet-signature .unblock-button::after {
   content: "";
   position: absolute;

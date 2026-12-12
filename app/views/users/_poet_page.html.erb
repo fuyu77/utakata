@@ -13,6 +13,8 @@
     <% end %>
     <% if blocked %>
       <%= render 'blocks/unblock', user: user, from: 'profile' %>
+    <% elsif web_mypage %>
+      <%= link_to 'プロフィール編集', edit_profile_path, class: 'poet-edit' %>
     <% elsif other_user %>
       <%= render 'relationships/follow', user: user, following: current_user.following?(user) %>
     <% end %>
