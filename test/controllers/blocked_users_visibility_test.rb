@@ -31,13 +31,21 @@ class BlockedUsersVisibilityTest < ActionDispatch::IntegrationTest
     assert_includes response.body, @post.tanka
   end
 
-  test '歌人一覧・検索・フォロー関係・いいねした人から除外する' do
+  test '歌人検索ではブロックした歌人を名前で探して解除用の歌人ページに移動できる' do
+    get users_search_index_path(keyword: '太')
+
+    assert_response :success
+    assert_select 'a[href=?]', user_path(@other), text: @other.name
+    assert_not_includes response.body, @post.tanka
+  end
+
+  test '歌人一覧・フォロー関係・いいねした人から除外する' do
     third = users(:jiro)
     @other.follow(third)
     third.follow(@other)
     @other.follow(posts(:jiro_first))
 
-    [users_path, users_search_index_path(keyword: '太'), users_user_followers_path(third),
+    [users_path, users_user_followers_path(third),
      users_user_followees_path(third), posts_post_followers_path(posts(:jiro_first))].each do |path|
       get path
 
