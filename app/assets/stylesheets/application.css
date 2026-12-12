@@ -62,12 +62,16 @@ a:hover {
   border-color: var(--utakata-blue-hover);
 }
 
-.btn-profile-cancel {
+.btn-utakata-outline {
   --bs-btn-color: var(--utakata-outline-text);
   --bs-btn-border-color: var(--utakata-outline-border);
   --bs-btn-hover-color: var(--utakata-outline-text);
   --bs-btn-hover-bg: var(--utakata-blue-hover-super-light);
   --bs-btn-hover-border-color: var(--utakata-blue);
+  --bs-btn-active-color: var(--utakata-outline-text);
+  --bs-btn-active-bg: var(--utakata-blue-hover-super-light);
+  --bs-btn-active-border-color: var(--utakata-blue);
+  --bs-btn-focus-shadow-rgb: 0, 149, 217;
 }
 
 .btn-primary-reversed {
@@ -317,24 +321,27 @@ label {
 }
 
 .poet-follow,
-.poet-signature .unblock-button {
+.unblock-button {
   min-width: 6.625rem;
 }
 
 .poet-follow,
 .poet-edit,
-.poet-signature .unblock-button {
+.unblock-button {
   position: relative;
   min-height: 2.25rem;
   font: 500 0.875rem / 1.4 var(--bs-body-font-family);
+}
+
+.poet-follow,
+.poet-edit {
   color: var(--utakata-outline-text);
   border: 1px solid var(--utakata-outline-border);
   border-radius: var(--bs-border-radius);
 }
 
-.poet-signature .unblock-button {
-  padding-inline: 0.5rem;
-  background-color: white;
+.unblock-button {
+  padding: 0.25rem 0.5rem;
 }
 
 .poet-edit {
@@ -354,7 +361,7 @@ label {
 
 .poet-follow::after,
 .poet-edit::after,
-.poet-signature .unblock-button::after {
+.unblock-button::after {
   content: "";
   position: absolute;
   inset: -4px 0;
