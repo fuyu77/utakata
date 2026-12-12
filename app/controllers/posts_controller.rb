@@ -4,11 +4,11 @@ class PostsController < ApplicationController
   before_action :authenticate_user!, only: %i[new edit]
 
   def index
-    @posts = Post.includes(:user, :followings).order('posts.id DESC').page(params[:page])
+    @posts = Post.visible_to(current_user).includes(:user, :followings).order('posts.id DESC').page(params[:page])
   end
 
   def show
-    @post = Post.find(params.expect(:id))
+    @post = Post.visible_to(current_user).find(params.expect(:id))
     @user = @post.user
     @tanka = @post.tanka_text
     @twitter_share_url = @post.twitter_share_url(url_for)

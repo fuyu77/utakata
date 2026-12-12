@@ -5,6 +5,6 @@ class Users::SearchController < ApplicationController
 
   def index
     @keyword = params[:keyword]
-    @users = User.like('name', params[:keyword]).order(id: :desc).page(params[:page])
+    @users = User.like('name', @keyword).order(id: :desc).page(params[:page])
   end
 end

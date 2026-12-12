@@ -2,7 +2,7 @@
 
 class Posts::PopularController < ApplicationController
   def index
-    @posts = Post.includes(:user, :followings)
+    @posts = Post.visible_to(current_user).includes(:user, :followings)
                  .joins(:popular_post)
                  .order('popular_posts.position')
   end

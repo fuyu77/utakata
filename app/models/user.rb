@@ -5,6 +5,8 @@ class User < ApplicationRecord
   include Follower
   include SqlQueries
 
+  scope :visible_to, ->(viewer) { where.not(id: viewer.blocked_user_ids) if viewer }
+
   devise :database_authenticatable,
          :registerable,
          :recoverable,
@@ -15,6 +17,7 @@ class User < ApplicationRecord
 
   normalizes :twitter_id, with: ->(twitter_id) { twitter_id.delete_prefix('@') }
 
+  has_many :blocks, foreign_key: :blocker_user_id, inverse_of: :blocker_user, dependent: :delete_all
   has_many :posts, dependent: :destroy
   has_attached_file :avatar,
                     styles: { original: '225x225#', medium: '105x105#', small: '60x60#' },
@@ -27,6 +30,19 @@ class User < ApplicationRecord
   validates :twitter_id,
             length: { maximum: 15 },
             format: { with: /\A[0-9A-Za-z_]+\z/, allow_blank: true }
+
+  def block_user!(user)
+    blocks.find_or_create_by!(blocked_user: user)
+  end
+
+  def unblock_user!(user)
+    block = blocks.find_by(blocked_user: user)
+    blocks.destroy(block) if block
+  end
+
+  def blocked_user_ids
+    blocks.select(:blocked_user_id)
+  end
 
   def update_without_current_password(params, *)
     params.delete(:current_password)

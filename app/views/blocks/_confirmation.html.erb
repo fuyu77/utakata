@@ -1,0 +1,18 @@
+<div class="modal" id="block-confirmation" tabindex="-1" aria-labelledby="block-title" aria-describedby="block-description" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+    <div class="modal-content">
+      <div class="modal-body p-4">
+        <h5 class="mb-3 text-break" id="block-title"><%= user.name %>さんの短歌と通知をブロックしますか？</h5>
+        <div id="block-description">
+          <p>この歌人の短歌と通知が、あなたの画面に表示されなくなります。</p>
+          <p class="mb-0">相手は引き続きあなたの短歌を読めます。</p>
+        </div>
+      </div>
+      <div class="modal-footer px-2">
+        <button type="button" class="btn btn-outline-secondary py-2" data-bs-dismiss="modal">キャンセル</button>
+        <%= button_to 'ブロックする', blocks_path(user_id: user.id), class: 'btn btn-primary py-2', data: { bs_dismiss: 'modal' },
+                      form: { data: { controller: 'block', action: 'turbo:submit-end->block#clearCache' } } %>
+      </div>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,8 @@
+<%= turbo_stream.replace dom_id(@user, :poet_page) do %>
+  <%= render 'users/poet_page', user: @user, blocked: true, posts_count: @user.posts.count %>
+<% end %>
+<%= turbo_stream.remove 'block-confirmation' %>
+<%= turbo_stream.update 'notifications-count', notifications_count.to_s %>
+<%= turbo_stream.replace 'toast' do %>
+  <%= render 'layouts/toasts' %>
+<% end %>

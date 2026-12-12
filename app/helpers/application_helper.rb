@@ -26,7 +26,7 @@ module ApplicationHelper
   end
 
   def notifications_count
-    notifications_count = Follow.where(user_id: current_user.id, read: false).count
+    notifications_count = Follow.notifications_for(current_user).where(read: false).count
     notifications_count.zero? ? nil : notifications_count
   end
 

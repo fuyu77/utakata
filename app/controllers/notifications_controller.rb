@@ -4,10 +4,10 @@ class NotificationsController < ApplicationController
   before_action :authenticate_user!
 
   def index
-    @notifications = Follow.includes(:followable, :follower)
-                           .where(user_id: current_user.id)
+    @notifications = Follow.notifications_for(current_user)
+                           .includes(:followable, :follower)
                            .order(id: :desc)
                            .page(params[:page])
-    Follow.where(user_id: current_user.id, read: false).update_all(read: true)
+    Follow.notifications_for(current_user).where(read: false).update_all(read: true)
   end
 end

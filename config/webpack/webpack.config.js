@@ -45,7 +45,7 @@ module.exports = {
       paths: globSync('**/*', { cwd: PATHS.src, withFileTypes: true })
         .filter((entry) => entry.isFile())
         .map((entry) => path.join(entry.parentPath, entry.name)),
-      safelist: ['tate', 'user_avatar'],
+      safelist: ['tate', 'user_avatar', 'modal-backdrop'],
     }),
     new CompressionPlugin({
       test: /\.(js|css)$/i,

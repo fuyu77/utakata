@@ -28,6 +28,7 @@ Rails.application.routes.draw do
       end
     end
   end
+  resources :blocks, param: :user_id, only: %i[index create destroy]
   resources :relationships, param: :user_id, only: %i[create destroy]
   resources :favorites, param: :post_id, only: %i[index create destroy]
   resources :timeline, only: %i[index]

@@ -3,6 +3,60 @@
 require 'test_helper'
 
 describe User do
+  describe '歌人のブロック' do
+    let(:user) { users(:hanako) }
+    let(:other) { users(:taro) }
+
+    it '未フォローでもブロックでき、同じ相手への重複操作は無視する' do
+      user.block_user!(other)
+
+      assert_no_difference 'Block.count' do
+        user.block_user!(other)
+      end
+
+      assert_equal [other.id], user.blocks.pluck(:blocked_user_id)
+      assert_equal 0, user.followers_count
+    end
+
+    it '自分自身のブロックはDBのCHECK制約で拒否する' do
+      error = assert_raises(ActiveRecord::StatementInvalid) { user.block_user!(user) }
+
+      assert_instance_of PG::CheckViolation, error.cause
+    end
+
+    it 'ブロック中も解除後も相互フォローと双方のいいねを変更しない' do
+      user.follow(other)
+      other.follow(user)
+      user.follow(posts(:taro_first))
+      other.follow(posts(:hanako_first))
+      before = Follow.order(:id).map(&:attributes)
+
+      user.block_user!(other)
+
+      assert_equal before, Follow.order(:id).map(&:attributes)
+      user.unblock_user!(other)
+
+      assert_equal before, Follow.order(:id).map(&:attributes)
+    end
+
+    it '一方のブロック解除で逆方向のブロックは解除されない' do
+      user.block_user!(other)
+      other.block_user!(user)
+      user.unblock_user!(other)
+
+      assert_empty user.blocks
+      assert other.blocks.exists?(blocked_user: user)
+    end
+
+    it '退会すると両方向のブロックが消える' do
+      user.block_user!(other)
+      other.block_user!(user)
+      user.destroy!
+
+      assert_empty Block.all
+    end
+  end
+
   describe 'twitter_idのバリデーション' do
     it '英数字とアンダースコアの値を登録できる' do
       user = users(:hanako)

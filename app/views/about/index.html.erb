@@ -14,30 +14,21 @@
     <li><%= link_to '利用規約', terms_path %></li>
     <li><%= link_to 'プライバシーポリシー', privacy_index_path %></li>
   </ul>
-  <h4 class="mt-4">Utakataの使い方</h4>
-  <h5 id="ruby" class="mt-4">ルビの振り方</h5>
-  <p>短歌投稿フォームでルビを振りたい文字を範囲選択して、「ルビ」ボタンを押すと、ルビ用のHTMLタグが挿入されます。カーソルが自動で&lt;rt&gt;〜&lt;/rt&gt;の間にセットされるので、そのままルビを入力してください。</p>
-  <p><b>例</b></br>入力：&lt;ruby&gt;漢字&lt;rt&gt;ルビ&lt;/rt&gt;&lt;/ruby&gt;</br>表示：<ruby>漢字<rp>（</rp><rt>ルビ</rt><rp>）</rp></ruby></p>
-  <p>※ &lt;rp&gt;タグは内部的に自動で補完されるので入力不要です。</p>
-  <h5 class="mt-4">短歌の編集</h5>
-  <p>個別短歌のページ（短歌の本文を押すと表示されるページ）から鉛筆アイコンを押すと、短歌の編集ができます。短歌本文の修正や、投稿日時の変更を行えます。</p>
-  <h5 class="mt-4">Twitterに短歌をシェアする方法</h5>
-  <p>個別短歌のページで、作者名の下にあるTwitterアイコンを押すと、Twitterに短歌をシェアすることができます。</p>
-  <h5 class="mt-4">短歌にいいねした人の一覧を見る方法</h5>
-  <p>個別投稿のページで、ハートの下の数字を押すと、短歌にいいねした人の一覧を見ることができます。</p>
-  <h5 class="mt-4">検索フォームで何も文字を打たずに検索すると…</h5>
-  <p>歌人の一覧が表示されます。</p>
-  <h5 class="mt-4">左上のUtakataロゴを押すと…</h5>
-  <p>新着短歌の一覧が表示されます。</p>
   <h4 id="contacts" class="mt-4">連絡先</h4>
   <p class="mt-4">不具合の報告や疑問点のお問い合わせ、その他感想など、お気軽にご連絡ください。</p>
   <ul class="ml">
     <li>Email：<a href="mailto:utakatanka@gmail.com" target="_blank">utakatanka@gmail.com</a></li>
-    <li>Twitter：<a href="https://x.com/utakatanka" target="_blank">@utakatanka</a></li>
-    <li>管理人のTwitter：<a href="https://x.com/fuyu77" target="_blank">@fuyu77</a></li>
+    <li>X：<a href="https://x.com/utakatanka" target="_blank">@utakatanka</a></li>
+    <li>管理人のX：<a href="https://x.com/fuyu77" target="_blank">@fuyu77</a></li>
   </ul>
   <h4 class="mt-4">更新履歴</h4>
   <dl class="mt-4">
+    <dt><time>2026/12/12</time></dt>
+    <dd>
+      <ul class="ml">
+        <li>歌人をブロックする機能を追加</li>
+      </ul>
+    </dd>
     <dt><time>2026/11/12</time></dt>
     <dd>
       <ul class="ml">
@@ -59,7 +50,7 @@
     <dt><time>2026/05/14</time></dt>
     <dd>
       <ul class="ml">
-        <li>短歌画像を作成し保存・共有できる機能を追加</li>
+        <li>短歌画像を作成し保存・共有する機能を追加</li>
       </ul>
     </dd>
     <dt><time>2026/05/03</time></dt>
@@ -290,7 +281,7 @@
     <dd>
       <ul class="ml">
         <li>投稿した短歌を編集する機能を追加</li>
-        <li>歌人ページに短歌の投稿数を確認できる表示を追加</li>
+        <li>歌人ページに短歌の投稿数を確認する表示を追加</li>
         <li>プロフィールの字数制限を緩和</li>
       </ul>
     </dd>
