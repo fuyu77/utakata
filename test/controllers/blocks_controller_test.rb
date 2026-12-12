@@ -22,12 +22,12 @@ describe BlocksController do
     assert_redirected_to new_user_session_path
   end
 
-  it '自分自身のブロックを拒否する' do
+  it '自分の歌人ページにはブロックボタンを表示しない' do
     sign_in user
-    post blocks_path(user_id: user.id)
+    get user_path(user)
 
-    assert_response :unprocessable_content
-    assert_empty user.blocked_user_ids
+    assert_response :success
+    assert_select 'form[action=?]', blocks_path(user_id: user.id), count: 0
   end
 
   it 'ブロック時は一度だけ運営に通知し、フィードに戻る' do

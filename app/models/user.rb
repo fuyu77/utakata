@@ -32,8 +32,6 @@ class User < ApplicationRecord
             format: { with: /\A[0-9A-Za-z_]+\z/, allow_blank: true }
 
   def block_user!(user)
-    return if self == user
-
     block = blocks.find_or_create_by!(blocked_user: user)
     block if block.previously_new_record?
   end

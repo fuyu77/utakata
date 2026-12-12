@@ -7,12 +7,17 @@ describe User do
     let(:user) { users(:hanako) }
     let(:other) { users(:taro) }
 
-    it '未フォローでもブロックでき、同じ相手や自分への重複操作は無視する' do
+    it '未フォローでもブロックでき、同じ相手への重複操作は無視する' do
       assert user.block_user!(other)
       assert_not user.block_user!(other)
-      assert_not user.block_user!(user)
       assert_equal [other.id], user.blocks.pluck(:blocked_user_id)
       assert_equal 0, user.followers_count
+    end
+
+    it '自分自身のブロックはDBのCHECK制約で拒否する' do
+      error = assert_raises(ActiveRecord::StatementInvalid) { user.block_user!(user) }
+
+      assert_instance_of PG::CheckViolation, error.cause
     end
 
     it 'ブロック中も解除後も相互フォローと双方のいいねを変更しない' do
