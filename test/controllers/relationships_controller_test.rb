@@ -11,6 +11,17 @@ describe RelationshipsController do
     sign_in @user
   end
 
+  it 'フォローと解除のリクエストで相手からのブロックを上書きしない' do
+    @followee.block_user!(@user)
+
+    post relationships_path, params: { user_id: @followee.id }, as: :turbo_stream
+
+    assert_response :forbidden
+    delete relationship_path(@followee), as: :turbo_stream
+
+    assert @followee.followings.blocked.exists?(follower: @user)
+  end
+
   describe '#create' do
     it 'ユーザーをフォローする' do
       assert_difference 'Follow.count', 1 do

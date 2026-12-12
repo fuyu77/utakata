@@ -29,6 +29,26 @@ class User < ApplicationRecord
             length: { maximum: 15 },
             format: { with: /\A[0-9A-Za-z_]+\z/, allow_blank: true }
 
+  # ブロックは相手から自分へのフォローと同じ行に記録する。
+  def block_user!(user)
+    return false if self == user
+
+    with_lock do
+      relationship = followings.find_or_initialize_by(follower: user)
+      next false if relationship.blocked?
+
+      relationship.update!(user_id: id, blocked: true, read: true)
+    end
+  end
+
+  def unblock_user!(user)
+    followings.blocked.find_by(follower: user)&.destroy!
+  end
+
+  def blocked_user_ids
+    followings.blocked.where(follower_type: 'User').select(:follower_id)
+  end
+
   def update_without_current_password(params, *)
     params.delete(:current_password)
 

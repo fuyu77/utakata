@@ -1,11 +1,14 @@
 # frozen_string_literal: true
 
 class RelationshipsController < ApplicationController
+  before_action :authenticate_user!
+
   def create
     @user = User.find(params.expect(:user_id))
     return if current_user.following?(@user)
 
-    current_user.follow(@user)
+    return head :forbidden if current_user.follow(@user)&.blocked?
+
     flash.now[:notice] = 'フォローしました'
     respond_to { |format| format.turbo_stream }
   end

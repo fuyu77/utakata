@@ -3,6 +3,44 @@
 require 'test_helper'
 
 describe User do
+  describe '歌人のブロック' do
+    let(:user) { users(:hanako) }
+    let(:other) { users(:taro) }
+
+    it '未フォローでもブロックでき、同じ相手や自分への重複操作は無視する' do
+      assert user.block_user!(other)
+      assert_not user.block_user!(other)
+      assert_not user.block_user!(user)
+      assert_equal [other.id], user.blocked_user_ids.pluck(:follower_id)
+      assert_equal 0, user.followers_count
+    end
+
+    it '相手からのフォローだけをブロックに変え、解除しても元に戻さない' do
+      user.follow(other)
+      other.follow(user)
+
+      assert_no_difference 'Follow.count' do
+        user.block_user!(other)
+      end
+      assert_not other.following?(user)
+      assert user.following?(other)
+
+      user.unblock_user!(other)
+
+      assert_not other.following?(user)
+      other.follow(user)
+
+      assert other.following?(user)
+    end
+
+    it 'ブロックしていない相手のフォローを解除操作で削除しない' do
+      other.follow(user)
+      user.unblock_user!(other)
+
+      assert other.following?(user)
+    end
+  end
+
   describe 'twitter_idのバリデーション' do
     it '英数字とアンダースコアの値を登録できる' do
       user = users(:hanako)
