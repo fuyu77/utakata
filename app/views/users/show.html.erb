@@ -2,24 +2,7 @@
 <% @description = "#{@user.name}の投稿短歌。" %>
 <% @image_url = @user.avatar.url(:original) %>
 
-<% if current_user == @user %>
-  <div class="hotwire-native-only text-end px-3 pt-3">
-    <%= link_to 'ブロックした歌人', blocks_path, class: 'btn btn-sm btn-outline-secondary' %>
-    <%= link_to 'ログアウト', destroy_user_session_path, data: { turbo_method: :delete }, class: 'btn btn-sm btn-outline-primary' %>
-  </div>
-<% elsif current_user %>
-  <div class="dropdown text-end px-3 pt-3">
-    <button type="button" class="btn btn-sm btn-outline-secondary" data-bs-toggle="dropdown" aria-expanded="false" aria-label="歌人のメニュー">
-      <i class="bi bi-three-dots"></i>
-    </button>
-    <div class="dropdown-menu dropdown-menu-end">
-      <%= button_to 'この歌人をブロックする', blocks_path(user_id: @user.id), class: 'dropdown-item',
-                    form: { data: { turbo_action: 'replace', turbo_confirm: "この歌人をブロックしますか？\nあなたの画面でこの歌人の短歌や通知を非表示にします。お互いのフォローやいいねはそのままです。\n運営に通知します。相手には通知しません。" } } %>
-    </div>
-  </div>
-<% end %>
-
-<div class = "vertical serif mt-4 tanka-index text-nowrap">
+<div class="vertical serif pt-4 tanka-index text-nowrap">
   <div class="mx-4 vertical-flex">
     <div>
       <%= avatar_image_tag(@user, :original, class: 'rounded') %>
@@ -57,6 +40,22 @@
     <div  class="horizontal">
       <%= @posts_count %>
     </div>
+    <% if current_user %>
+      <div class="<%= class_names('dropdown horizontal', 'hotwire-native-only': current_user == @user) %>">
+        <button type="button" class="btn text-secondary fs-5 rounded-circle" data-bs-toggle="dropdown" aria-expanded="false" aria-label="歌人のメニュー">
+          <i class="bi bi-three-dots" aria-hidden="true"></i>
+        </button>
+        <div class="dropdown-menu dropdown-menu-end shadow-sm">
+          <% if current_user == @user %>
+            <%= link_to 'ブロックした歌人', blocks_path, class: 'dropdown-item py-2' %>
+            <%= link_to 'ログアウト', destroy_user_session_path, data: { turbo_method: :delete }, class: 'dropdown-item py-2' %>
+          <% else %>
+            <%= button_to 'この歌人をブロックする', blocks_path(user_id: @user.id), class: 'dropdown-item text-danger py-2',
+                          form: { data: { turbo_action: 'replace', turbo_confirm: "この歌人をブロックしますか？\nあなたの画面でこの歌人の短歌や通知を非表示にします。お互いのフォローやいいねはそのままです。\n運営に通知します。相手には通知しません。" } } %>
+          <% end %>
+        </div>
+      </div>
+    <% end %>
   </div>
   <% if @user.profile.present? %>
     <div class="border-primary rounded mx-4 h-88vh text-wrap text-break">

@@ -77,7 +77,7 @@ describe BlocksController do
     sign_in user
     get user_path(other)
 
-    assert_select 'form[action=?][data-turbo-confirm]', blocks_path(user_id: other.id)
+    assert_select '.vertical-flex .horizontal form[action=?][data-turbo-confirm]', blocks_path(user_id: other.id)
     get edit_user_registration_path
 
     assert_select 'a[href=?]', blocks_path

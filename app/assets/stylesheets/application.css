@@ -134,7 +134,7 @@ a:hover {
 }
 
 .h-88vh {
-  height: 88vh;
+  height: min(88vh, calc(100dvh - 6rem));
 }
 
 h4 {
