@@ -21,6 +21,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_12_040000) do
     t.datetime "updated_at", null: false
     t.index ["blocked_user_id"], name: "index_blocks_on_blocked_user_id"
     t.index ["blocker_user_id", "blocked_user_id"], name: "index_blocks_on_blocker_user_id_and_blocked_user_id", unique: true
+    t.check_constraint "blocker_user_id <> blocked_user_id", name: "blocks_prevent_self_block"
   end
 
   create_table "follows", force: :cascade do |t|

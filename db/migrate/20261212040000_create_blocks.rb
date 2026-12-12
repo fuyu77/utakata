@@ -8,6 +8,7 @@ class CreateBlocks < ActiveRecord::Migration[8.1]
       t.timestamps
 
       t.index %i[blocker_user_id blocked_user_id], unique: true
+      t.check_constraint 'blocker_user_id <> blocked_user_id', name: 'blocks_prevent_self_block'
     end
   end
 end
