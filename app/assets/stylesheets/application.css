@@ -299,6 +299,56 @@ label {
   overflow-wrap: anywhere;
 }
 
+.poet-follow {
+  display: grid;
+  grid-template-columns: 1.125rem auto 1.125rem;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  min-width: 6.625rem;
+  min-height: 2.25rem;
+  font: 500 0.875rem / 1.4 var(--bs-body-font-family);
+  color: color-mix(in srgb, var(--utakata-blue) 78%, black);
+  border: 1px solid color-mix(in srgb, var(--utakata-blue) 47%, white);
+  border-radius: var(--bs-border-radius);
+}
+
+.poet-follow::after {
+  content: "";
+  position: absolute;
+  inset: -4px 0;
+}
+
+.poet-follow.is-following {
+  background-color: color-mix(in srgb, var(--utakata-blue) 5%, white);
+}
+
+.poet-follow-mark {
+  display: grid;
+  color: var(--utakata-blue);
+}
+
+.poet-follow-mark i {
+  grid-area: 1 / 1;
+}
+
+.poet-follow.is-following .bi-plus-lg,
+.poet-follow:not(.is-following) .bi-check-lg,
+.poet-follow:not(.is-following) .poet-follow-suffix {
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .poet-follow {
+    transition: background-color 160ms ease;
+  }
+
+  .poet-follow-mark i,
+  .poet-follow-suffix {
+    transition: opacity 140ms ease;
+  }
+}
+
 .poet-more {
   min-height: 44px;
   font-size: 0.875rem;

@@ -1,3 +1,11 @@
-<div class="poet-follow" id="<%= dom_id(user, :follow) %>">
-  <%= link_to 'フォロー', relationships_path(user_id: user.id), data: { turbo_method: :post }, class: 'btn btn-primary' %>
-</div>
+<% path = following ? relationship_path(user) : relationships_path(user_id: user.id) %>
+<%= link_to path, id: dom_id(user, :follow), class: class_names('poet-follow', 'is-following': following), role: 'button',
+                  aria: { label: following ? 'フォロー中。フォローを解除' : 'フォロー', pressed: following },
+                  data: { turbo_method: following ? :delete : :post } do %>
+  <span class="poet-follow-mark" aria-hidden="true">
+    <i class="bi bi-plus-lg"></i>
+    <i class="bi bi-check-lg"></i>
+  </span>
+  <span>フォロー</span>
+  <span class="poet-follow-suffix" aria-hidden="true">中</span>
+<% end %>

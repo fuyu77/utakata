@@ -13,11 +13,7 @@
       </a>
     <% end %>
     <% if other_user %>
-      <% if current_user.following?(@user) %>
-        <%= render 'relationships/unfollow', user: @user %>
-      <% else %>
-        <%= render 'relationships/follow', user: @user %>
-      <% end %>
+      <%= render 'relationships/follow', user: @user, following: current_user.following?(@user) %>
       <div class="dropdown">
         <button type="button" class="btn dropdown-toggle poet-more" data-bs-toggle="dropdown" aria-expanded="false">その他</button>
         <div class="dropdown-menu dropdown-menu-end shadow-sm">
