@@ -36,8 +36,15 @@ describe BlocksController do
       post blocks_path(user_id: other.id), headers: native_headers, as: :turbo_stream
     end
 
-    assert_redirected_to root_path
+    assert_redirected_to root_path(reset_after_block: 1)
     assert_no_enqueued_emails { post blocks_path(user_id: other.id) }
+  end
+
+  it 'Webでは通常のトップページに戻る' do
+    sign_in user
+    post blocks_path(user_id: other.id)
+
+    assert_redirected_to root_path
   end
 
   it '運営宛のメールにブロックした人のIDと対象のURLを含める' do
