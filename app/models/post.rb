@@ -1,9 +1,8 @@
 # frozen_string_literal: true
 
 class Post < ApplicationRecord
+  include Followable
   include SqlQueries
-
-  acts_as_followable
 
   belongs_to :user
   has_one :popular_post, dependent: :destroy

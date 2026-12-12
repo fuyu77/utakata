@@ -2,12 +2,6 @@
 
 source 'https://rubygems.org'
 
-git_source(:github) do |repo_name|
-  repo_name = "#{repo_name}/#{repo_name}" unless repo_name.include?('/')
-  "https://github.com/#{repo_name}.git"
-end
-
-gem 'acts_as_follower', github: 'fuyu77/acts_as_follower'
 gem 'bootsnap', require: false
 gem 'csv'
 gem 'devise'
