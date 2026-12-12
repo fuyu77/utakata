@@ -304,6 +304,10 @@ label {
   grid-template-columns: 1.125rem auto 1.125rem;
   align-items: center;
   justify-content: center;
+}
+
+.poet-follow,
+.poet-signature .unblock-button {
   position: relative;
   min-width: 6.625rem;
   min-height: 2.25rem;
@@ -313,7 +317,13 @@ label {
   border-radius: var(--bs-border-radius);
 }
 
-.poet-follow::after {
+.poet-signature .unblock-button {
+  padding-inline: 0.5rem;
+  background-color: white;
+}
+
+.poet-follow::after,
+.poet-signature .unblock-button::after {
   content: "";
   position: absolute;
   inset: -4px 0;

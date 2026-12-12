@@ -12,7 +12,9 @@
         <i class="lg bi bi-twitter" aria-hidden="true"></i>
       </a>
     <% end %>
-    <% if other_user %>
+    <% if @blocked %>
+      <%= render 'blocks/unblock', user: @user, from: 'profile' %>
+    <% elsif other_user %>
       <%= render 'relationships/follow', user: @user, following: current_user.following?(@user) %>
       <div class="dropdown">
         <button type="button" class="btn dropdown-toggle poet-more" data-bs-toggle="dropdown" aria-expanded="false">その他</button>
@@ -24,11 +26,16 @@
       </div>
     <% end %>
     <div class="poet-counts">
-      <%= link_to users_user_followees_path(@user) do %>
-        フォロー<span><%= @user.following_by_type_count('User') %></span>
-      <% end %>
-      <%= link_to users_user_followers_path(@user) do %>
-        フォロワー<%= render 'relationships/followers_count', user: @user %>
+      <% if @blocked %>
+        <div>フォロー<span><%= @user.following_by_type_count('User') %></span></div>
+        <div>フォロワー<span><%= @user.followers_count %></span></div>
+      <% else %>
+        <%= link_to users_user_followees_path(@user) do %>
+          フォロー<span><%= @user.following_by_type_count('User') %></span>
+        <% end %>
+        <%= link_to users_user_followers_path(@user) do %>
+          フォロワー<%= render 'relationships/followers_count', user: @user %>
+        <% end %>
       <% end %>
       <div>投稿数<span><%= @posts_count %></span></div>
     </div>
@@ -44,11 +51,15 @@
       <%= simple_format raw(Rinku.auto_link(html_escape(@user.profile), :all, 'target="_blank" rel="noopener noreferrer"')), {}, sanitize: false %>
     </div>
   <% end %>
-  <%= paginate @posts %>
-  <%= render 'posts/posts', posts: @posts, show_avatar: false %>
-  <%= paginate @posts %>
+  <% if @blocked %>
+    <p class="mx-4 text-secondary">この歌人の短歌と通知をブロックしています。</p>
+  <% else %>
+    <%= paginate @posts %>
+    <%= render 'posts/posts', posts: @posts, show_avatar: false %>
+    <%= paginate @posts %>
+  <% end %>
 </section>
 
-<% if other_user %>
+<% if other_user && !@blocked %>
   <%= render 'blocks/confirmation', user: @user %>
 <% end %>

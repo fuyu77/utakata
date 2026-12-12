@@ -46,8 +46,36 @@ class BlockedUsersVisibilityTest < ActionDispatch::IntegrationTest
     end
   end
 
-  test '直接アクセスしても対象の短歌や歌人を表示しない' do
-    [user_path(@other), post_path(@post), posts_post_followers_path(@post),
+  test 'ブロック中も歌人情報と件数を確認でき、歌人ページから解除すると短歌とフォロー状態が戻る' do
+    @other.update!(profile: '海のそばで暮らしています。')
+    @viewer.follow(@other)
+    get user_path(@other)
+
+    assert_response :success
+    assert_select '.poet-signature h1', text: @other.name
+    assert_select '.poet-description p', text: @other.profile
+    assert_select '.poet-counts span', count: 3
+    assert_select '.poet-counts div:last-child span', text: @other.posts.count.to_s
+    assert_select '.poet-counts a, .poet-follow, .poet-more, #block-confirmation, .pagination', count: 0
+    assert_not_includes response.body, @post.tanka
+    assert_includes response.body, 'この歌人の短歌と通知をブロックしています。'
+    path = block_path(@other, from: 'profile')
+    assert_select 'form[action=?][data-turbo-confirm] button', path, text: 'ブロックを解除'
+
+    delete path, as: :turbo_stream
+
+    assert_response :see_other
+    assert_redirected_to user_path(@other)
+    follow_redirect!
+
+    assert_includes response.body, @post.tanka
+    assert_select '.poet-follow[aria-pressed="true"]'
+    assert_select '.poet-counts a', count: 2
+    assert_select 'form[action=?]', path, count: 0
+  end
+
+  test '直接アクセスしても対象の短歌やフォロー関係を表示しない' do
+    [post_path(@post), posts_post_followers_path(@post),
      users_user_followees_path(@other), users_user_followers_path(@other)].each do |path|
       sign_in @viewer
       get path

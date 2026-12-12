@@ -16,7 +16,9 @@ class BlocksController < ApplicationController
   end
 
   def destroy
-    current_user.unblock_user!(User.find(params.expect(:user_id)))
-    redirect_to blocks_path, status: :see_other, notice: 'ブロックを解除しました'
+    user = User.find(params.expect(:user_id))
+    current_user.unblock_user!(user)
+    destination = params[:from] == 'profile' ? user_path(user) : blocks_path
+    redirect_to destination, status: :see_other, notice: 'ブロックを解除しました'
   end
 end

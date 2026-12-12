@@ -11,8 +11,7 @@
         <li class="list-group-item d-flex align-items-center gap-2 px-0">
           <%= avatar_image_tag(user, :medium, class: 'rounded') %>
           <span class="me-auto text-break"><%= user.name %></span>
-          <%= button_to 'ブロックを解除', block_path(user), method: :delete, class: 'btn btn-sm btn-outline-primary text-nowrap',
-                        form: { data: { turbo_confirm: "#{user.name}さんのブロックを解除しますか？" } } %>
+          <%= render 'blocks/unblock', user: user %>
         </li>
       <% end %>
     </ul>

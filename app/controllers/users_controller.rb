@@ -8,7 +8,13 @@ class UsersController < ApplicationController
   end
 
   def show
-    @user = User.visible_to(current_user).find(params.expect(:id))
+    @user = User.find(params.expect(:id))
+    @blocked = current_user && current_user != @user && current_user.blocks.exists?(blocked_user: @user)
+    if @blocked
+      @posts_count = @user.posts.count
+      return
+    end
+
     @posts = @user.posts.includes(:followings).order(published_at: :desc).page(params[:page])
     @posts_count = @posts.total_count
   end
