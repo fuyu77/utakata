@@ -1,0 +1,21 @@
+<% @title = 'ブロックした歌人' %>
+
+<div class="col-11 col-lg-5 mx-auto my-4">
+  <h5>ブロックした歌人</h5>
+  <% if @users.empty? %>
+    <p class="mt-3 text-secondary">ブロックした歌人はいません。</p>
+  <% else %>
+    <p class="small text-secondary">解除しても、相手からのフォローは元に戻りません。</p>
+    <ul class="list-group list-group-flush mb-3">
+      <% @users.each do |user| %>
+        <li class="list-group-item d-flex align-items-center gap-2 px-0">
+          <%= avatar_image_tag(user, :medium, class: 'rounded') %>
+          <span class="me-auto text-break"><%= user.name %></span>
+          <%= button_to '解除する', block_path(user), method: :delete, class: 'btn btn-sm btn-outline-primary text-nowrap',
+                        form: { data: { turbo_confirm: 'この歌人のブロックを解除しますか？' } } %>
+        </li>
+      <% end %>
+    </ul>
+    <%= paginate @users %>
+  <% end %>
+</div>
