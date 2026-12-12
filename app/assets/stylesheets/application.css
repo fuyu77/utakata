@@ -307,10 +307,14 @@ label {
 }
 
 .poet-follow,
+.poet-signature .unblock-button {
+  min-width: 6.625rem;
+}
+
+.poet-follow,
 .poet-edit,
 .poet-signature .unblock-button {
   position: relative;
-  min-width: 6.625rem;
   min-height: 2.25rem;
   font: 500 0.875rem / 1.4 var(--bs-body-font-family);
   color: color-mix(in srgb, var(--utakata-blue) 78%, black);
@@ -324,9 +328,10 @@ label {
 }
 
 .poet-edit {
-  display: grid;
-  place-items: center;
-  padding-inline: 0.5rem;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding-inline: 1rem;
 }
 
 .poet-follow::after,

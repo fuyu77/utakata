@@ -15,7 +15,7 @@
       <%= render 'blocks/unblock', user: user, from: 'profile' %>
     <% elsif web_mypage %>
       <%= link_to edit_profile_path, class: 'poet-edit', aria: { label: 'プロフィール編集' } do %>
-        <span><i class="bi bi-pencil me-1" aria-hidden="true"></i>編集</span>
+        <i class="bi bi-pencil" aria-hidden="true"></i>編集
       <% end %>
     <% elsif other_user %>
       <%= render 'relationships/follow', user: user, following: current_user.following?(user) %>
