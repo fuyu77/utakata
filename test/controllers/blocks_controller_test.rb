@@ -31,14 +31,13 @@ describe BlocksController do
     assert_select '#block-confirmation', count: 0
   end
 
-  it 'ブロック時は一度だけ運営に通知し、フィードに戻る' do
+  it 'ブロック時にメールを送信しない' do
     sign_in user
-    assert_enqueued_email_with BlockMailer, :created, args: [user.id, other.id] do
+    assert_no_emails do
       post blocks_path(user_id: other.id), headers: native_headers, as: :turbo_stream
     end
 
-    assert_redirected_to root_path(reset_after_block: 1)
-    assert_no_enqueued_emails { post blocks_path(user_id: other.id) }
+    assert user.blocks.exists?(blocked_user: other)
   end
 
   it 'Webでは通常のトップページに戻る' do
@@ -47,18 +46,6 @@ describe BlocksController do
 
     assert_redirected_to root_path
     assert_equal 'ブロックしました', flash[:notice]
-  end
-
-  it '運営宛のメールにブロックした人のIDと対象のURLを含める' do
-    previous_options = ActionMailer::Base.default_url_options
-    ActionMailer::Base.default_url_options = { host: 'example.com' }
-    mail = BlockMailer.created(user.id, other.id)
-
-    assert_equal ['utakatanka@gmail.com'], mail.to
-    assert_includes mail.body.decoded, user.id.to_s
-    assert_includes mail.body.decoded, user_path(other)
-  ensure
-    ActionMailer::Base.default_url_options = previous_options
   end
 
   it '自分のブロックだけを一覧から解除できる' do

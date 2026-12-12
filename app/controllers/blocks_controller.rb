@@ -10,7 +10,7 @@ class BlocksController < ApplicationController
   def create
     user = User.find(params.expect(:user_id))
 
-    BlockMailer.created(current_user.id, user.id).deliver_later if current_user.block_user!(user)
+    current_user.block_user!(user)
     destination = hotwire_native_app? ? root_path(reset_after_block: 1) : root_path
     redirect_to destination, status: :see_other, notice: 'ブロックしました'
   end
