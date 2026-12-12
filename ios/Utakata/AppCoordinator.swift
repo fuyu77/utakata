@@ -36,8 +36,8 @@ final class AppCoordinator: NSObject {
         navigator.start()
     }
 
-    private func showMain(resetTabs: Bool = false) {
-        guard resetTabs || state != .main else { return }
+    private func showMain() {
+        guard state != .main else { return }
 
         state = .main
         let tabBarController = BottomTabBarController(
@@ -127,15 +127,6 @@ extension AppCoordinator: NavigatorDelegate {
         if state == .main && proposal.url.matches(AppConfiguration.signInURL) {
             DispatchQueue.main.async { [weak self] in
                 self?.showAuthentication()
-            }
-            return .reject
-        }
-
-        // 他のタブや戻る履歴にもブロックした歌人の短歌を残さない。
-        if state == .main && proposal.url.matches(AppConfiguration.rootURL)
-            && proposal.url.query == "reset_after_block=1" {
-            DispatchQueue.main.async { [weak self] in
-                self?.showMain(resetTabs: true)
             }
             return .reject
         }

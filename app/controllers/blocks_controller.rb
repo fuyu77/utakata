@@ -8,11 +8,13 @@ class BlocksController < ApplicationController
   end
 
   def create
-    user = User.find(params.expect(:user_id))
+    @user = User.find(params.expect(:user_id))
+    current_user.block_user!(@user)
 
-    current_user.block_user!(user)
-    destination = hotwire_native_app? ? root_path(reset_after_block: 1) : root_path
-    redirect_to destination, status: :see_other, notice: 'ブロックしました'
+    respond_to do |format|
+      format.turbo_stream { flash.now[:notice] = 'ブロックしました' }
+      format.html { redirect_to user_path(@user), status: :see_other, notice: 'ブロックしました' }
+    end
   end
 
   def destroy

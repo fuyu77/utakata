@@ -40,11 +40,31 @@ describe BlocksController do
     assert user.blocks.exists?(blocked_user: other)
   end
 
-  it 'Webでは通常のトップページに戻る' do
+  it 'ブロック後は歌人ページを移動せずに短歌を隠し、解除ボタンを表示する' do
+    sign_in user
+    post blocks_path(user_id: other.id), as: :turbo_stream
+
+    assert_response :success
+    assert_select 'turbo-stream[action="replace"][target=?] .unblock-button', "poet_page_user_#{other.id}"
+    assert_not_includes response.body, posts(:taro_first).tanka
+  end
+
+  it 'ブロック時に確認画面を取り除き、未読件数と完了メッセージを更新する' do
+    other.follow(user)
+    users(:jiro).follow(user)
+    sign_in user
+    post blocks_path(user_id: other.id), as: :turbo_stream
+
+    assert_select 'turbo-stream[action="remove"][target="block-confirmation"]'
+    assert_select 'turbo-stream[action="update"][target="notifications-count"] template', text: '1'
+    assert_select 'turbo-stream[target="toast"] .toast-body', text: 'ブロックしました'
+  end
+
+  it 'HTMLでもブロックした歌人のページに戻る' do
     sign_in user
     post blocks_path(user_id: other.id)
 
-    assert_redirected_to root_path
+    assert_redirected_to user_path(other)
     assert_equal 'ブロックしました', flash[:notice]
   end
 
