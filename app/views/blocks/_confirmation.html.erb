@@ -9,7 +9,7 @@
         </div>
       </div>
       <div class="modal-footer px-2">
-        <button type="button" class="btn btn-outline-secondary py-2" data-bs-dismiss="modal">キャンセル</button>
+        <button type="button" class="btn btn-utakata-outline py-2" data-bs-dismiss="modal">キャンセル</button>
         <%= button_to 'ブロックする', blocks_path(user_id: user.id), class: 'btn btn-primary py-2', data: { bs_dismiss: 'modal' },
                       form: { data: { controller: 'block', action: 'turbo:submit-end->block#clearCache' } } %>
       </div>

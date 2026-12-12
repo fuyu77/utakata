@@ -45,7 +45,7 @@ describe BlocksController do
     post blocks_path(user_id: other.id), as: :turbo_stream
 
     assert_response :success
-    assert_select 'turbo-stream[action="replace"][target=?] .unblock-button', "poet_page_user_#{other.id}"
+    assert_select 'turbo-stream[action="replace"][target=?] button', "poet_page_user_#{other.id}", text: 'ブロックを解除'
     assert_not_includes response.body, posts(:taro_first).tanka
   end
 

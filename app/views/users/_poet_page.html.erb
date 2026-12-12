@@ -14,7 +14,7 @@
     <% if blocked %>
       <%= render 'blocks/unblock', user: user, from: 'profile' %>
     <% elsif web_mypage %>
-      <%= link_to edit_profile_path, class: 'poet-edit', aria: { label: 'プロフィール編集' } do %>
+      <%= link_to edit_profile_path, class: 'btn btn-utakata-outline poet-action poet-edit', aria: { label: 'プロフィール編集' } do %>
         <i class="bi bi-pencil" aria-hidden="true"></i>編集
       <% end %>
     <% elsif other_user %>

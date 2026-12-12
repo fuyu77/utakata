@@ -3,8 +3,6 @@
   --utakata-blue-hover: #00a9f2;
   --utakata-blue-hover-light: #00b2ff;
   --utakata-blue-hover-super-light: #e5f7ff;
-  --utakata-outline-text: color-mix(in srgb, var(--utakata-blue) 78%, black);
-  --utakata-outline-border: color-mix(in srgb, var(--utakata-blue) 47%, white);
   --utakata-green: #3eb370;
   --utakata-green-hover: #47cc7e;
   --utakata-red: #e60033;
@@ -63,14 +61,14 @@ a:hover {
 }
 
 .btn-utakata-outline {
-  --bs-btn-color: var(--utakata-outline-text);
-  --bs-btn-border-color: var(--utakata-outline-border);
-  --bs-btn-hover-color: var(--utakata-outline-text);
+  --bs-btn-color: color-mix(in srgb, var(--utakata-blue) 78%, black);
+  --bs-btn-border-color: color-mix(in srgb, var(--utakata-blue) 47%, white);
+  --bs-btn-hover-color: var(--bs-btn-color);
   --bs-btn-hover-bg: var(--utakata-blue-hover-super-light);
   --bs-btn-hover-border-color: var(--utakata-blue);
-  --bs-btn-active-color: var(--utakata-outline-text);
-  --bs-btn-active-bg: var(--utakata-blue-hover-super-light);
-  --bs-btn-active-border-color: var(--utakata-blue);
+  --bs-btn-active-color: var(--bs-btn-hover-color);
+  --bs-btn-active-bg: var(--bs-btn-hover-bg);
+  --bs-btn-active-border-color: var(--bs-btn-hover-border-color);
   --bs-btn-focus-shadow-rgb: 0, 149, 217;
 }
 
@@ -313,35 +311,19 @@ label {
   overflow-wrap: anywhere;
 }
 
-.poet-follow {
-  display: grid;
-  grid-template-columns: 1.125rem auto 1.125rem;
-  align-items: center;
-  justify-content: center;
-}
-
-.poet-follow,
-.unblock-button {
-  min-width: 6.625rem;
-}
-
-.poet-follow,
-.poet-edit,
-.unblock-button {
+.poet-action {
   position: relative;
+  min-width: 6.625rem;
   min-height: 2.25rem;
+  padding: 0.25rem 0.5rem;
   font: 500 0.875rem / 1.4 var(--bs-body-font-family);
 }
 
-.poet-follow,
-.poet-edit {
-  color: var(--utakata-outline-text);
-  border: 1px solid var(--utakata-outline-border);
-  border-radius: var(--bs-border-radius);
-}
-
-.unblock-button {
-  padding: 0.25rem 0.5rem;
+/* 見た目の高さを保ち、タップ領域を上下に広げる。 */
+.poet-action::after {
+  content: "";
+  position: absolute;
+  inset: -4px 0;
 }
 
 .poet-edit {
@@ -359,16 +341,16 @@ label {
   font-size: 0.75rem;
 }
 
-.poet-follow::after,
-.poet-edit::after,
-.unblock-button::after {
-  content: "";
-  position: absolute;
-  inset: -4px 0;
+.poet-follow {
+  display: grid;
+  grid-template-columns: 1.125rem auto 1.125rem;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
 }
 
 .poet-follow.is-following {
-  background-color: color-mix(in srgb, var(--utakata-blue) 5%, white);
+  --bs-btn-bg: color-mix(in srgb, var(--utakata-blue) 5%, white);
 }
 
 .poet-follow-mark {
@@ -387,10 +369,6 @@ label {
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .poet-follow {
-    transition: background-color 160ms ease;
-  }
-
   .poet-follow-mark i,
   .poet-follow-suffix {
     transition: opacity 140ms ease;

@@ -1,4 +1,4 @@
 <%# locals: (user:, from: nil) %>
 <%= button_to 'ブロックを解除', block_path(user, from: from), method: :delete,
-              class: 'btn btn-utakata-outline text-nowrap unblock-button',
+              class: 'btn btn-utakata-outline poet-action text-nowrap',
               form: { data: { turbo_confirm: "#{user.name}さんのブロックを解除しますか？" } } %>
