@@ -4,7 +4,7 @@ class UsersController < ApplicationController
   before_action :authenticate_user!, only: %i[index]
 
   def index
-    @users = User.visible_to(current_user).order(id: :desc).page(params[:page])
+    @users = User.order(id: :desc).page(params[:page])
   end
 
   def show

@@ -39,13 +39,23 @@ class BlockedUsersVisibilityTest < ActionDispatch::IntegrationTest
     assert_not_includes response.body, @post.tanka
   end
 
-  test '歌人一覧・フォロー関係・いいねした人から除外する' do
+  test '空欄検索で開く歌人一覧からもブロックした歌人のページを開ける' do
+    get posts_search_index_path(keyword: '')
+
+    assert_redirected_to users_path
+    follow_redirect!
+
+    assert_select 'a[href=?]', user_path(@other), text: @other.name
+    assert_not_includes response.body, @post.tanka
+  end
+
+  test 'フォロー関係・いいねした人から除外する' do
     third = users(:jiro)
     @other.follow(third)
     third.follow(@other)
     @other.follow(posts(:jiro_first))
 
-    [users_path, users_user_followers_path(third),
+    [users_user_followers_path(third),
      users_user_followees_path(third), posts_post_followers_path(posts(:jiro_first))].each do |path|
       get path
 
