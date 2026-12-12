@@ -68,6 +68,17 @@ describe BlocksController do
     assert_equal 'ブロックしました', flash[:notice]
   end
 
+  it 'ブロック一覧のアイコンと歌人名から歌人ページを開ける' do
+    sign_in user
+    user.block_user!(other)
+    get blocks_path
+
+    assert_select '.list-group-item a[href=?]', user_path(other) do
+      assert_select 'img[alt=""]'
+      assert_select 'span', text: other.name
+    end
+  end
+
   it '自分のブロックだけを一覧から解除できる' do
     sign_in user
     user.block_user!(other)
