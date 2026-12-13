@@ -30,25 +30,25 @@ struct RequestErrorView: View {
     let error: HotwireNativeError
     let retry: (() -> Void)?
 
-    private var title: String {
+    private var message: (title: String, detail: String?) {
         switch error {
         case .web:
-            return "ページを読み込めませんでした"
+            return ("ページを読み込めませんでした", "通信環境を確認してください。")
         case .http(.client(.notFound)):
-            return "ページが見つかりませんでした"
+            return ("ページが見つかりませんでした", nil)
         case .http(.server):
-            return "サーバーで問題が発生しました"
+            return ("ページを読み込めませんでした", "サーバーで問題が発生しています。")
         case .http(.client), .load:
-            return "ページを表示できませんでした"
+            return ("ページを表示できませんでした", nil)
         }
     }
 
     var body: some View {
         VStack(spacing: 12) {
-            Text(title)
+            Text(message.title)
                 .font(.headline)
-            if case .web = error {
-                Text("通信環境を確認してください。")
+            if let detail = message.detail {
+                Text(detail)
                     .foregroundStyle(.secondary)
             }
             if let retry {
