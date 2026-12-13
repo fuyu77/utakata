@@ -174,8 +174,9 @@ final class BottomTabBarController: HotwireTabBarController {
                 const list = document.querySelector(".tanka-index");
                 if (!list?.scrollLeft && !window.scrollY) return false;
                 // vertical-rl の読み始めは右端（scrollLeft = 0）。
-                list?.scrollTo(0, 0);
-                window.scrollTo(0, 0);
+                const behavior = matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth";
+                list?.scrollTo({ left: 0, behavior });
+                window.scrollTo({ top: 0, behavior });
                 return true;
             })()
             """

@@ -15,6 +15,7 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
     private func configureHotwire() {
         Hotwire.config.applicationUserAgentPrefix = "Utakata"
         Hotwire.config.showDoneButtonOnModals = true
+        Hotwire.config.defaultViewController = { UtakataWebViewController(url: $0) }
         let makeWebView = Hotwire.config.makeCustomWebView
         Hotwire.config.makeCustomWebView = { configuration in
             configuration.userContentController.addUserScript(
@@ -59,4 +60,12 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
             delete list.dataset.pageY;
         });
         """
+}
+
+private final class UtakataWebViewController: HotwireWebViewController {
+    override func viewDidLoad() {
+        super.viewDidLoad()
+        // WebViewが表示されるまでの背景も紙面と同じ白にする。
+        view.backgroundColor = .white
+    }
 }
