@@ -102,6 +102,14 @@ final class BottomTabBarController: HotwireTabBarController {
         feedButtonStack.distribution = .fillEqually
         feedBarBackground.addSubview(feedButtonStack)
 
+        let composeButton = UIButton(type: .system)
+        composeButton.translatesAutoresizingMaskIntoConstraints = false
+        composeButton.setImage(UIImage(systemName: "square.and.pencil"), for: .normal)
+        composeButton.tintColor = .utakataBlue
+        composeButton.accessibilityLabel = "短歌を投稿"
+        composeButton.addTarget(self, action: #selector(composePost), for: .touchUpInside)
+        feedBarBackground.addSubview(composeButton)
+
         feedSelectionIndicator.translatesAutoresizingMaskIntoConstraints = false
         feedSelectionIndicator.backgroundColor = .utakataBlue
         feedSelectionIndicator.layer.cornerRadius = 1.5
@@ -114,10 +122,15 @@ final class BottomTabBarController: HotwireTabBarController {
             feedBarBackground.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor),
             feedBarBackground.heightAnchor.constraint(equalToConstant: feedBarHeight),
 
-            feedButtonStack.leadingAnchor.constraint(equalTo: feedBarBackground.leadingAnchor),
-            feedButtonStack.trailingAnchor.constraint(equalTo: feedBarBackground.trailingAnchor),
+            feedButtonStack.leadingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.leadingAnchor),
+            feedButtonStack.trailingAnchor.constraint(equalTo: composeButton.leadingAnchor),
             feedButtonStack.topAnchor.constraint(equalTo: feedBarBackground.topAnchor),
             feedButtonStack.bottomAnchor.constraint(equalTo: feedBarBackground.bottomAnchor),
+
+            composeButton.trailingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.trailingAnchor),
+            composeButton.topAnchor.constraint(equalTo: feedBarBackground.topAnchor),
+            composeButton.bottomAnchor.constraint(equalTo: feedBarBackground.bottomAnchor),
+            composeButton.widthAnchor.constraint(equalTo: composeButton.heightAnchor),
 
             separator.leadingAnchor.constraint(equalTo: feedBarBackground.leadingAnchor),
             separator.trailingAnchor.constraint(equalTo: feedBarBackground.trailingAnchor),
@@ -202,6 +215,12 @@ final class BottomTabBarController: HotwireTabBarController {
         activeNavigator.start()
         updateSelection(selectedIndex: index)
         updateFeedBar(for: currentFeedURL)
+    }
+
+    @objc private func composePost() {
+        guard presentedViewController == nil else { return }
+
+        activeNavigator.route(AppConfiguration.url(path: "tanka/new"))
     }
 
     @objc private func selectFeed(_ sender: UIButton) {
