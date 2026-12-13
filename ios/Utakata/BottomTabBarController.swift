@@ -13,7 +13,7 @@ struct FeedTabItem {
 
 final class BottomTabBarController: HotwireTabBarController {
     private let barContentHeight: CGFloat = 50
-    private let feedBarHeight: CGFloat = 49
+    private let feedBarHeight: CGFloat = 44
     private let barBackground = UIView()
     private let buttonStack = UIStackView()
     private let feedBarBackground = UIView()
@@ -45,7 +45,7 @@ final class BottomTabBarController: HotwireTabBarController {
     func configureBottomBar(items: [BottomTabItem]) {
         // iOS 26の浮遊する標準バーは使わず、画面下端につながるバーを表示する。
         tabBar.isHidden = true
-        tabButtons.forEach { $0.removeFromSuperview() }
+        buttonStack.arrangedSubviews.forEach { $0.removeFromSuperview() }
 
         tabButtons = items.enumerated().map { index, item in
             makeTabButton(
@@ -55,6 +55,7 @@ final class BottomTabBarController: HotwireTabBarController {
             )
         }
         tabButtons.forEach(buttonStack.addArrangedSubview)
+        buttonStack.insertArrangedSubview(makeComposeButton(), at: tabButtons.count / 2)
 
         updateSelection(selectedIndex: selectedIndex)
         reserveSpaceForBottomBar()
@@ -92,27 +93,14 @@ final class BottomTabBarController: HotwireTabBarController {
         feedBarBackground.isHidden = true
         view.addSubview(feedBarBackground)
 
-        let separator = UIView()
-        separator.translatesAutoresizingMaskIntoConstraints = false
-        separator.backgroundColor = .separator
-        feedBarBackground.addSubview(separator)
-
         feedButtonStack.translatesAutoresizingMaskIntoConstraints = false
         feedButtonStack.axis = .horizontal
         feedButtonStack.distribution = .fillEqually
         feedBarBackground.addSubview(feedButtonStack)
 
-        let composeButton = UIButton(type: .system)
-        composeButton.translatesAutoresizingMaskIntoConstraints = false
-        composeButton.setImage(UIImage(systemName: "square.and.pencil"), for: .normal)
-        composeButton.tintColor = .utakataBlue
-        composeButton.accessibilityLabel = "短歌を投稿"
-        composeButton.addTarget(self, action: #selector(composePost), for: .touchUpInside)
-        feedBarBackground.addSubview(composeButton)
-
         feedSelectionIndicator.translatesAutoresizingMaskIntoConstraints = false
         feedSelectionIndicator.backgroundColor = .utakataBlue
-        feedSelectionIndicator.layer.cornerRadius = 1.5
+        feedSelectionIndicator.layer.cornerRadius = 1
         feedSelectionIndicator.isHidden = true
         feedBarBackground.addSubview(feedSelectionIndicator)
 
@@ -122,24 +110,14 @@ final class BottomTabBarController: HotwireTabBarController {
             feedBarBackground.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor),
             feedBarBackground.heightAnchor.constraint(equalToConstant: feedBarHeight),
 
-            feedButtonStack.leadingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.leadingAnchor),
-            feedButtonStack.trailingAnchor.constraint(equalTo: composeButton.leadingAnchor),
+            feedButtonStack.centerXAnchor.constraint(equalTo: view.safeAreaLayoutGuide.centerXAnchor),
+            feedButtonStack.widthAnchor.constraint(equalToConstant: 288),
             feedButtonStack.topAnchor.constraint(equalTo: feedBarBackground.topAnchor),
             feedButtonStack.bottomAnchor.constraint(equalTo: feedBarBackground.bottomAnchor),
 
-            composeButton.trailingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.trailingAnchor),
-            composeButton.topAnchor.constraint(equalTo: feedBarBackground.topAnchor),
-            composeButton.bottomAnchor.constraint(equalTo: feedBarBackground.bottomAnchor),
-            composeButton.widthAnchor.constraint(equalTo: composeButton.heightAnchor),
-
-            separator.leadingAnchor.constraint(equalTo: feedBarBackground.leadingAnchor),
-            separator.trailingAnchor.constraint(equalTo: feedBarBackground.trailingAnchor),
-            separator.bottomAnchor.constraint(equalTo: feedBarBackground.bottomAnchor),
-            separator.heightAnchor.constraint(equalToConstant: 1 / UIScreen.main.scale),
-
-            feedSelectionIndicator.bottomAnchor.constraint(equalTo: feedBarBackground.bottomAnchor),
-            feedSelectionIndicator.widthAnchor.constraint(equalToConstant: 72),
-            feedSelectionIndicator.heightAnchor.constraint(equalToConstant: 3)
+            feedSelectionIndicator.bottomAnchor.constraint(equalTo: feedBarBackground.bottomAnchor, constant: -2),
+            feedSelectionIndicator.widthAnchor.constraint(equalToConstant: 24),
+            feedSelectionIndicator.heightAnchor.constraint(equalToConstant: 2)
         ])
     }
 
@@ -172,11 +150,21 @@ final class BottomTabBarController: HotwireTabBarController {
             separator.topAnchor.constraint(equalTo: barBackground.topAnchor),
             separator.heightAnchor.constraint(equalToConstant: 1 / UIScreen.main.scale),
 
-            buttonStack.leadingAnchor.constraint(equalTo: barBackground.leadingAnchor),
-            buttonStack.trailingAnchor.constraint(equalTo: barBackground.trailingAnchor),
+            buttonStack.leadingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.leadingAnchor),
+            buttonStack.trailingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.trailingAnchor),
             buttonStack.topAnchor.constraint(equalTo: barBackground.topAnchor),
             buttonStack.bottomAnchor.constraint(equalTo: view.safeAreaLayoutGuide.bottomAnchor)
         ])
+    }
+
+    private func makeComposeButton() -> UIButton {
+        let button = UIButton(type: .system)
+        let configuration = UIImage.SymbolConfiguration(pointSize: 36, weight: .regular)
+        button.setImage(UIImage(systemName: "pencil.circle.fill", withConfiguration: configuration), for: .normal)
+        button.tintColor = .utakataBlue
+        button.accessibilityLabel = "短歌を投稿"
+        button.addTarget(self, action: #selector(composePost), for: .touchUpInside)
+        return button
     }
 
     private func makeTabButton(
@@ -185,11 +173,10 @@ final class BottomTabBarController: HotwireTabBarController {
         index: Int
     ) -> UIButton {
         let button = UIButton(type: .custom)
-        let normalConfiguration = UIImage.SymbolConfiguration(pointSize: 25, weight: .regular)
-        let selectedConfiguration = UIImage.SymbolConfiguration(pointSize: 25, weight: .semibold)
+        let normalConfiguration = UIImage.SymbolConfiguration(pointSize: 21, weight: .regular)
+        let selectedConfiguration = UIImage.SymbolConfiguration(pointSize: 21, weight: .semibold)
 
         button.tag = index
-        button.tintColor = .label
         button.setImage(tab.image?.applyingSymbolConfiguration(normalConfiguration), for: .normal)
         button.setImage(
             (tab.selectedImage ?? tab.image)?.applyingSymbolConfiguration(selectedConfiguration),
@@ -241,6 +228,7 @@ final class BottomTabBarController: HotwireTabBarController {
     private func updateSelection(selectedIndex: Int) {
         for (index, button) in tabButtons.enumerated() {
             button.isSelected = index == selectedIndex
+            button.tintColor = button.isSelected ? .label : .secondaryLabel
 
             if button.isSelected {
                 button.accessibilityTraits.insert(.selected)
