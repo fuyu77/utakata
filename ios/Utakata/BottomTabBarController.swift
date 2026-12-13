@@ -137,13 +137,56 @@ final class BottomTabBarController: HotwireTabBarController {
     }
 
     @objc private func selectTab(_ sender: UIButton) {
+        guard presentedViewController == nil, activeNavigator.rootViewController.transitionCoordinator == nil else {
+            return
+        }
+        if sender.tag == selectedIndex {
+            reselectTab()
+            return
+        }
+
         if #available(iOS 18.0, *) {
             selectedTab = tabs[sender.tag]
         } else {
             selectedIndex = sender.tag
         }
-        activeNavigator.start()
+        if activeNavigator.rootViewController.viewControllers.isEmpty {
+            activeNavigator.start()
+        }
         updateSelection()
+    }
+
+    private func reselectTab() {
+        let navigator = activeNavigator
+        let navigation = navigator.rootViewController
+        if navigation.viewControllers.count > 1 {
+            // clearAll() は一覧を再読込するため、履歴だけを戻す。
+            let root = navigation.viewControllers.first as? VisitableViewController
+            root?.appearReason = .revealedByPop
+            navigation.popToRootViewController(animated: true)
+            return
+        }
+
+        let webView = navigator.session.webView
+        guard !webView.isLoading else { return }
+        let scrollToStart = """
+            (() => {
+                const list = document.querySelector(".tanka-index");
+                if (!list?.scrollLeft && !window.scrollY) return false;
+                // vertical-rl の読み始めは右端（scrollLeft = 0）。
+                const behavior = matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth";
+                list?.scrollTo({ left: 0, behavior });
+                window.scrollTo({ top: 0, behavior });
+                return true;
+            })()
+            """
+        webView.evaluateJavaScript(scrollToStart) { [weak self, weak navigator] scrolled, _ in
+            guard scrolled as? Bool == false, let self, let navigator,
+                  self.activeNavigator === navigator, self.presentedViewController == nil,
+                  navigator.rootViewController.viewControllers.count == 1,
+                  !navigator.session.webView.isLoading else { return }
+            navigator.session.reload()
+        }
     }
 
     private func updateSelection() {
