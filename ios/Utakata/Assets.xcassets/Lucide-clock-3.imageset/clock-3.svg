@@ -10,6 +10,7 @@
   stroke-linecap="round"
   stroke-linejoin="round"
 >
+  <title>新着</title>
   <circle cx="12" cy="12" r="10" />
   <path d="M12 6v6h4" />
 </svg>

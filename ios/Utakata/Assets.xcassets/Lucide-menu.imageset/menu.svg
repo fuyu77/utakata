@@ -10,6 +10,7 @@
   stroke-linecap="round"
   stroke-linejoin="round"
 >
+  <title>メニュー</title>
   <path d="M4 5h16" />
   <path d="M4 12h16" />
   <path d="M4 19h16" />
