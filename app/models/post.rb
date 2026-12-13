@@ -29,7 +29,9 @@ class Post < ApplicationRecord
     "https://x.com/intent/tweet?url=#{url}&text=#{uri_encoded_tanka}%0a／#{uri_encoded_user}%0a"
   end
 
-  def likes_count
-    followings.length
+  def likes_count(excluding: [])
+    return followings.length if excluding.empty?
+
+    followings.count { |like| excluding.exclude?(like.follower_id) }
   end
 end

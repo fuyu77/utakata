@@ -28,7 +28,7 @@ module Follower
     followable_type.constantize.joins(:followings).where(follows: { follower: self })
   end
 
-  def following_by_type_count(followable_type)
-    follows.where(followable_type: followable_type).count
+  def following_by_type_count(followable_type, excluding: [])
+    follows.where(followable_type: followable_type).where.not(followable_id: excluding.to_a).count
   end
 end
