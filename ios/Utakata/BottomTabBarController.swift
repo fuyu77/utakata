@@ -4,6 +4,7 @@ import UIKit
 final class BottomTabBarController: HotwireTabBarController {
     private let barContentHeight: CGFloat = 59
     private let barBackground = UIView()
+    private let pencil = UIImageView(image: UIImage(named: "Lucide-pencil"))
     private let buttonStack = UIStackView()
     private var tabButtons: [UIButton] = []
 
@@ -15,17 +16,22 @@ final class BottomTabBarController: HotwireTabBarController {
     override func viewDidLayoutSubviews() {
         super.viewDidLayoutSubviews()
         view.bringSubviewToFront(barBackground)
+
+        // 原案の表示幅366ptに対する比率で、青い円と鉛筆を一緒に拡大する。
+        // 横向きや大画面でもバーに収まるよう、直径は43〜48ptに制限する。
+        let scale = min(48.0 / 43, max(1, view.safeAreaLayoutGuide.layoutFrame.width / 366))
+        pencil.transform = CGAffineTransform(scaleX: scale, y: scale)
     }
 
     func configureTabs() {
         let featured = HotwireTab(
-            id: "featured", title: "注目", image: UIImage(systemName: "heart"), url: AppConfiguration.rootURL
+            id: "featured", title: "注目", image: UIImage(named: "Lucide-heart"), url: AppConfiguration.rootURL
         )
         let recent = HotwireTab(
-            id: "recent", title: "新着", image: UIImage(systemName: "clock"), url: AppConfiguration.url(path: "tanka")
+            id: "recent", title: "新着", image: UIImage(named: "Lucide-clock-3"), url: AppConfiguration.url(path: "tanka")
         )
         let notifications = HotwireTab(
-            id: "notifications", title: "通知", image: UIImage(systemName: "bell"),
+            id: "notifications", title: "通知", image: UIImage(named: "Lucide-bell"),
             url: AppConfiguration.url(path: "notifications")
         )
         let items = [featured, recent, notifications]
@@ -55,7 +61,7 @@ final class BottomTabBarController: HotwireTabBarController {
         tabButtons.forEach(buttonStack.addArrangedSubview)
         buttonStack.insertArrangedSubview(makeComposeButton(), at: 2)
 
-        let menu = makeButton(title: "メニュー", image: UIImage(systemName: "line.3.horizontal"))
+        let menu = makeButton(title: "メニュー", image: UIImage(named: "Lucide-menu"))
         menu.addTarget(self, action: #selector(showMenu), for: .touchUpInside)
         buttonStack.addArrangedSubview(menu)
         updateSelection()
@@ -97,7 +103,6 @@ final class BottomTabBarController: HotwireTabBarController {
     private func makeButton(title: String, image: UIImage?) -> UIButton {
         var config = UIButton.Configuration.plain()
         config.image = image
-        config.preferredSymbolConfigurationForImage = .init(pointSize: 18, weight: .regular)
         config.imagePlacement = .top
         config.imagePadding = 3
         config.contentInsets = .zero
@@ -114,8 +119,6 @@ final class BottomTabBarController: HotwireTabBarController {
 
     private func makeComposeButton() -> UIButton {
         let button = UIButton(type: .system)
-        let pencil = UIImageView(image: UIImage(systemName: "pencil"))
-        pencil.preferredSymbolConfiguration = .init(pointSize: 22, weight: .regular)
         pencil.contentMode = .center
         pencil.tintColor = .white
         pencil.backgroundColor = .utakataBlue

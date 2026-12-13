@@ -16,6 +16,7 @@
 		100000000000000000000009 /* MenuViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 20000000000000000000000A /* MenuViewController.swift */; };
 		100000000000000000000007 /* AppCoordinator.swift in Sources */ = {isa = PBXBuildFile; fileRef = 200000000000000000000008 /* AppCoordinator.swift */; };
 		100000000000000000000008 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 200000000000000000000009 /* Assets.xcassets */; };
+		10000000000000000000000A /* Lucide-LICENSE.txt in Resources */ = {isa = PBXBuildFile; fileRef = 20000000000000000000000B /* Lucide-LICENSE.txt */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -29,6 +30,7 @@
 		20000000000000000000000A /* MenuViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MenuViewController.swift; sourceTree = "<group>"; };
 		200000000000000000000008 /* AppCoordinator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppCoordinator.swift; sourceTree = "<group>"; };
 		200000000000000000000009 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		20000000000000000000000B /* Lucide-LICENSE.txt */ = {isa = PBXFileReference; lastKnownFileType = text; path = Lucide-LICENSE.txt; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -58,6 +60,7 @@
 				200000000000000000000008 /* AppCoordinator.swift */,
 				200000000000000000000001 /* AppDelegate.swift */,
 				200000000000000000000009 /* Assets.xcassets */,
+				20000000000000000000000B /* Lucide-LICENSE.txt */,
 				200000000000000000000007 /* BottomTabBarController.swift */,
 				20000000000000000000000A /* MenuViewController.swift */,
 				200000000000000000000002 /* SceneDelegate.swift */,
@@ -141,6 +144,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				100000000000000000000008 /* Assets.xcassets in Resources */,
+				10000000000000000000000A /* Lucide-LICENSE.txt in Resources */,
 				100000000000000000000004 /* ios_v1.json in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
