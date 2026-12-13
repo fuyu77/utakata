@@ -23,6 +23,25 @@ describe UsersController do
   end
 
   describe '#show' do
+    it '画像未設定の歌人には既定のロゴを表示し、OGPにその絶対URLを使う' do
+      get user_path(users(:hanako))
+
+      assert_select '.poet-signature img[src="/icons/utakata.png"]'
+      assert_select 'meta[property="og:image"][content=?]', "#{request.base_url}/icons/utakata.png"
+    end
+
+    it '歌人が設定した画像をプロフィールとOGPに使う' do
+      user = users(:hanako)
+      user.update!(avatar_file_name: 'avatar.png', avatar_content_type: 'image/png')
+      path = user.avatar.url(:original)
+
+      get user_path(user)
+
+      assert_includes path, 'avatar.png'
+      assert_select '.poet-signature img[src=?]', path
+      assert_select 'meta[property="og:image"][content=?]', "#{request.base_url}#{path}"
+    end
+
     it 'ユーザーと投稿を表示する' do
       user = users(:hanako)
 
