@@ -52,6 +52,22 @@ describe UsersController do
       assert_includes response.body, posts(:hanako_first).tanka
     end
 
+    it 'iOSの歌人ページでXとプロフィール内の外部・内部リンクの遷移先を保持する' do
+      sign_in users(:taro)
+      user = users(:hanako)
+      links = ['https://example.org/blog', post_url(posts(:taro_first)), user_url(users(:taro))]
+      user.update!(twitter_id: 'hanako', profile: links.join("\n"))
+
+      get user_path(user), headers: { 'User-Agent' => 'Utakata Hotwire Native iOS; Turbo Native iOS;' }
+
+      assert_response :success
+      assert_select '.poet-signature a[href="https://x.com/hanako"][target="_blank"][rel~="noopener"]'
+      links.each do |url|
+        assert_select '.poet-description a[href=?][target="_blank"][rel~="noopener"]', url
+      end
+      assert_select 'a.tanka-link[href=?]', post_path(posts(:hanako_first))
+    end
+
     it 'iOSアプリでは自分のページにログアウト導線を表示する' do
       user = users(:hanako)
       sign_in user
