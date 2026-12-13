@@ -6,9 +6,9 @@ Hotwire Nativeを利用した検証用iOSアプリです。画面の内容はRai
 
 Xcodeで`Utakata.xcodeproj`を開き、`Utakata`スキームと実行先を選びます。接続先の既定値は次のとおりです。
 
-| ビルド | iPhone実機 | シミュレータ |
-| --- | --- | --- |
-| Debug | `https://utakatanka.jp` | `http://localhost:3000` |
+| ビルド  | iPhone実機              | シミュレータ            |
+| ------- | ----------------------- | ----------------------- |
+| Debug   | `https://utakatanka.jp` | `http://localhost:3000` |
 | Release | `https://utakatanka.jp` | `https://utakatanka.jp` |
 
 実機ではホーム画面から起動した場合も本番環境に接続します。投稿やいいねは本番に反映されます。Debugのシミュレータでは、先にMacでRailsアプリを起動してください。
