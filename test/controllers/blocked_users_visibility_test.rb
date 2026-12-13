@@ -64,6 +64,73 @@ class BlockedUsersVisibilityTest < ActionDispatch::IntegrationTest
     end
   end
 
+  test '短歌一覧・詳細・いいねした人・CSVではブロックした歌人のいいねだけを引く' do
+    target = posts(:hanako_first)
+    @other.follow(target)
+    users(:jiro).follow(target)
+
+    [posts_path, user_path(@viewer), post_path(target), posts_post_followers_path(target)].each do |path|
+      get path
+
+      assert_select "#favorites_count_post_#{target.id}", text: '1'
+    end
+
+    get exports_path(format: :csv)
+    rows = CSV.parse(response.body.delete_prefix("\uFEFF"), headers: true)
+
+    assert_equal '1', rows.find { |row| row['短歌'] == target.tanka }['いいね数']
+
+    @viewer.unblock_user!(@other)
+    get post_path(target)
+
+    assert_select '.favorites-count', text: '2'
+  end
+
+  test 'マイページの相互フォローといいねの件数は見る人のブロックだけを反映する' do
+    @viewer.follow(@other)
+    @other.follow(@viewer)
+    target = posts(:hanako_first)
+    @other.follow(target)
+
+    [@viewer, @other, users(:jiro), nil].each do |viewer|
+      viewer ? sign_in(viewer) : sign_out(:user)
+      get user_path(@viewer)
+      count = viewer == @viewer ? '0' : '1'
+
+      assert_select 'a[href=?] span', users_user_followees_path(@viewer), text: count
+      assert_select 'a[href=?] span', users_user_followers_path(@viewer), text: count
+      assert_select "#favorites_count_post_#{target.id}", text: count
+    end
+  end
+
+  test '第三者の歌人ページでもブロックした歌人を数えない' do
+    third = users(:jiro)
+    target = posts(:jiro_first)
+    @other.follow(target)
+    @other.follow(third)
+    third.follow(@other)
+
+    get user_path(third)
+
+    assert_select '.poet-counts a span', text: '0', count: 2
+    assert_select '.favorites-count', text: '0'
+  end
+
+  test 'いいねとフォローの操作後もブロックした歌人を数えない' do
+    third = users(:jiro)
+    target = posts(:jiro_first)
+    @other.follow(target)
+    @other.follow(third)
+
+    post favorites_path(post_id: target.id, size: 'sm'), as: :turbo_stream
+
+    assert_select '.favorites-count', text: '1'
+
+    post relationships_path(user_id: third.id), as: :turbo_stream
+
+    assert_select "#followers_count_user_#{third.id}", text: '1'
+  end
+
   test 'ブロック中も歌人名と自己紹介を表示する' do
     @other.update!(profile: '海のそばで暮らしています。')
     get user_path(@other)

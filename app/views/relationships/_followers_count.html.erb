@@ -1,1 +1,1 @@
-<span id="<%= dom_id(user, :followers_count) %>"><%= user.followers_count %></span>
+<span id="<%= dom_id(user, :followers_count) %>"><%= user.followers_count(excluding: blocked_ids_for_counts) %></span>

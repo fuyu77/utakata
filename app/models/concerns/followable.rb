@@ -8,7 +8,7 @@ module Followable
     has_many :followings, as: :followable, dependent: :destroy, class_name: 'Follow'
   end
 
-  def followers_count
-    followings.count
+  def followers_count(excluding: [])
+    followings.where.not(follower_id: excluding.to_a).count
   end
 end
