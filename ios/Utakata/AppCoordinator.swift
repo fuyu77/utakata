@@ -44,18 +44,7 @@ final class AppCoordinator: NSObject {
             navigatorDelegate: self,
             lazyLoadTabs: true
         )
-        let items = makeTabItems()
-
-        tabBarController.load(items.map(\.tab))
-        tabBarController.configureBottomBar(items: items)
-        tabBarController.configureFeedBar(
-            items: [
-                FeedTabItem(title: "人気", url: AppConfiguration.rootURL),
-                FeedTabItem(title: "新着", url: AppConfiguration.url(path: "tanka")),
-                FeedTabItem(title: "フォロー中", url: AppConfiguration.url(path: "timeline"))
-            ],
-            in: items[0].tab
-        )
+        tabBarController.configureTabs()
 
         setRootViewController(tabBarController, animated: true)
         authenticationNavigator = nil
@@ -75,50 +64,6 @@ final class AppCoordinator: NSObject {
         } else {
             window.rootViewController = viewController
         }
-    }
-
-    private func makeTabItems() -> [BottomTabItem] {
-        [
-            BottomTabItem(
-                tab: HotwireTab(
-                    id: "tanka",
-                    title: "",
-                    image: UIImage(systemName: "house"),
-                    selectedImage: UIImage(systemName: "house.fill"),
-                    url: AppConfiguration.rootURL
-                ),
-                accessibilityLabel: "短歌"
-            ),
-            BottomTabItem(
-                tab: HotwireTab(
-                    id: "search",
-                    title: "",
-                    image: UIImage(systemName: "magnifyingglass"),
-                    url: AppConfiguration.url(path: "tanka/search")
-                ),
-                accessibilityLabel: "検索"
-            ),
-            BottomTabItem(
-                tab: HotwireTab(
-                    id: "notifications",
-                    title: "",
-                    image: UIImage(systemName: "bell"),
-                    selectedImage: UIImage(systemName: "bell.fill"),
-                    url: AppConfiguration.url(path: "notifications")
-                ),
-                accessibilityLabel: "通知"
-            ),
-            BottomTabItem(
-                tab: HotwireTab(
-                    id: "mypage",
-                    title: "",
-                    image: UIImage(systemName: "person"),
-                    selectedImage: UIImage(systemName: "person.fill"),
-                    url: AppConfiguration.url(path: "native/mypage")
-                ),
-                accessibilityLabel: "マイページ"
-            )
-        ]
     }
 }
 
