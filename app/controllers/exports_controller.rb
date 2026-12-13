@@ -14,7 +14,7 @@ class ExportsController < ApplicationController
         values = [
           post.tanka_text,
           post.published_at.strftime('%Y-%m-%dT%H:%M:%S'),
-          post.followings.length
+          post.likes_count(excluding: blocked_ids_for_counts)
         ]
         csv << values
       end
