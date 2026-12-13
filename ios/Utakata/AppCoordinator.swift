@@ -68,6 +68,14 @@ final class AppCoordinator: NSObject {
 }
 
 extension AppCoordinator: NavigatorDelegate {
+    func visitableDidFailRequest(_ visitable: Visitable, error: HotwireNativeError, retryHandler: RetryBlock?) {
+        let page = visitable.visitableViewController
+        // HTTPエラーでは通常の戻る操作を使い、戻る先がない画面には再試行を残す。
+        let canGoBack = page.navigationController?.viewControllers.first.map { $0 !== page } ?? false
+        let hideRetry = error.statusCode != nil && canGoBack
+        page.showRequestError(error, retryHandler: hideRetry ? nil : retryHandler)
+    }
+
     func handle(proposal: VisitProposal, from navigator: Navigator) -> ProposalResult {
         if state == .main && proposal.url.matches(AppConfiguration.signInURL) {
             DispatchQueue.main.async { [weak self] in

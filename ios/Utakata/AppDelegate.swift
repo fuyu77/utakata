@@ -16,7 +16,6 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
         Hotwire.config.applicationUserAgentPrefix = "Utakata"
         Hotwire.config.showDoneButtonOnModals = true
         Hotwire.config.defaultViewController = { UtakataWebViewController(url: $0) }
-        Hotwire.config.makeCustomErrorView = { RequestErrorView(error: $0, handler: $1) }
         let makeWebView = Hotwire.config.makeCustomWebView
         Hotwire.config.makeCustomWebView = { configuration in
             configuration.userContentController.addUserScript(
