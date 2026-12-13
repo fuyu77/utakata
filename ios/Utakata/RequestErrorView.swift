@@ -35,10 +35,12 @@ struct RequestErrorView: View {
         case .web:
             return ("ページを読み込めませんでした", "通信環境を確認してください。")
         case .http(.client(.notFound)):
-            return ("ページが見つかりませんでした", nil)
+            return ("ページが見つかりませんでした", "削除されたか、公開が終了した可能性があります。")
+        case .http(.client):
+            return ("ページを表示できませんでした", "このページにはアクセスできません。")
         case .http(.server):
             return ("ページを読み込めませんでした", "サーバーで問題が発生しています。")
-        case .http(.client), .load:
+        case .load:
             return ("ページを表示できませんでした", nil)
         }
     }
