@@ -4,11 +4,18 @@ Hotwire Nativeを利用した検証用iOSアプリです。画面の内容はRai
 
 ## 起動方法
 
-1. Railsアプリを`http://localhost:3000`で起動します。
-2. Xcodeで`Utakata.xcodeproj`を開きます。
-3. `Utakata`スキームと任意のiPhone Simulatorを選び、実行します。
+Xcodeで`Utakata.xcodeproj`を開き、`Utakata`スキームと実行先を選びます。接続先の既定値は次のとおりです。
 
-Debugビルドは`http://localhost:3000`、Releaseビルドは`https://utakatanka.jp`に接続します。XcodeのScheme設定で`UTAKATA_ROOT_URL`環境変数を指定すると、接続先を上書きできます。
+| ビルド | iPhone実機 | シミュレータ |
+| --- | --- | --- |
+| Debug | `https://utakatanka.jp` | `http://localhost:3000` |
+| Release | `https://utakatanka.jp` | `https://utakatanka.jp` |
+
+実機ではホーム画面から起動した場合も本番環境に接続します。投稿やいいねは本番に反映されます。Debugのシミュレータでは、先にMacでRailsアプリを起動してください。
+
+接続先を一時的に変えるには、Xcodeの個人用スキームで「Run → Arguments → Environment Variables」に`UTAKATA_ROOT_URL`を指定します。実機でMacのRailsに接続する場合は、`localhost`の代わりにiPhoneからアクセスできるMacのアドレスを使います。
+
+## 画面遷移
 
 画面遷移ルールは`public/configurations/ios_v1.json`で一元管理しています。同じファイルをアプリの初期設定として同梱し、起動後にRailsが配信する`/configurations/ios_v1.json`で更新します。
 
