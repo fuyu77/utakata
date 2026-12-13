@@ -7,7 +7,7 @@ enum AppConfiguration {
             return url
         }
 
-#if DEBUG
+#if DEBUG && targetEnvironment(simulator)
         return URL(string: "http://localhost:3000")!
 #else
         return URL(string: "https://utakatanka.jp")!
