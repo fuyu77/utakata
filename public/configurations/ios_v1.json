@@ -9,7 +9,15 @@
       }
     },
     {
-      "patterns": ["/tanka/new$", "/tanka/[0-9]+/edit$"],
+      "patterns": ["/tanka/new$"],
+      "properties": {
+        "context": "modal",
+        "modal_style": "full",
+        "pull_to_refresh_enabled": false
+      }
+    },
+    {
+      "patterns": ["/tanka/[0-9]+/edit$"],
       "properties": {
         "context": "modal",
         "pull_to_refresh_enabled": false

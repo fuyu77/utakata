@@ -162,7 +162,7 @@ final class BottomTabBarController: HotwireTabBarController {
         let configuration = UIImage.SymbolConfiguration(pointSize: 36, weight: .regular)
         button.setImage(UIImage(systemName: "pencil.circle.fill", withConfiguration: configuration), for: .normal)
         button.tintColor = .utakataBlue
-        button.accessibilityLabel = "短歌を投稿"
+        button.accessibilityLabel = "短歌を詠む"
         button.addTarget(self, action: #selector(composePost), for: .touchUpInside)
         return button
     }
