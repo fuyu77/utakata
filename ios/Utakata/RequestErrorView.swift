@@ -30,28 +30,22 @@ struct RequestErrorView: View {
     let error: HotwireNativeError
     let retry: (() -> Void)?
 
-    private var message: (icon: String, title: String) {
+    private var title: String {
         switch error {
         case .web:
-            return ("Lucide-wifi-off", "ページを読み込めませんでした")
+            return "ページを読み込めませんでした"
         case .http(.client(.notFound)):
-            return ("Lucide-file-question-mark", "ページが見つかりませんでした")
+            return "ページが見つかりませんでした"
         case .http(.server):
-            return ("Lucide-circle-alert", "サーバーで問題が発生しました")
+            return "サーバーで問題が発生しました"
         case .http(.client), .load:
-            return ("Lucide-circle-alert", "ページを表示できませんでした")
+            return "ページを表示できませんでした"
         }
     }
 
     var body: some View {
         VStack(spacing: 12) {
-            Image(message.icon)
-                .resizable()
-                .frame(width: 36, height: 36)
-                .foregroundStyle(Color(white: 0.66))
-                .accessibilityHidden(true)
-                .padding(.bottom, 4)
-            Text(message.title)
+            Text(title)
                 .font(.headline)
             if case .web = error {
                 Text("通信環境を確認してください。")
