@@ -19,10 +19,11 @@ module ApplicationHelper
     description
   end
 
-  def og_image_url(image_url)
-    return if image_url.blank?
+  def og_image_url(path)
+    return if path.blank?
+    return "https:#{path}" if path.start_with?('//')
 
-    "https:#{image_url}"
+    image_url(path)
   end
 
   def notifications_count
