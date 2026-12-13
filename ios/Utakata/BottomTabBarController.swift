@@ -1,236 +1,157 @@
 import HotwireNative
 import UIKit
 
-struct BottomTabItem {
-    let tab: HotwireTab
-    let accessibilityLabel: String
-}
-
-struct FeedTabItem {
-    let title: String
-    let url: URL
-}
-
 final class BottomTabBarController: HotwireTabBarController {
-    private let barContentHeight: CGFloat = 50
-    private let feedBarHeight: CGFloat = 44
+    private let barContentHeight: CGFloat = 59
     private let barBackground = UIView()
+    private let pencil = UIImageView(image: UIImage(named: "Lucide-pencil"))
     private let buttonStack = UIStackView()
-    private let feedBarBackground = UIView()
-    private let feedButtonStack = UIStackView()
-    private let feedSelectionIndicator = UIView()
     private var tabButtons: [UIButton] = []
-    private var feedButtons: [FeedTabButton] = []
-    private var feedItems: [FeedTabItem] = []
-    private var feedTab: HotwireTab?
-    private var currentFeedURL: URL?
-    private var feedURLObservation: NSKeyValueObservation?
-    private var feedSelectionIndicatorCenterXConstraint: NSLayoutConstraint?
-    private var selectedFeedIndex: Int?
 
     override func viewDidLoad() {
         super.viewDidLoad()
-
-        setupFeedBar()
         setupBottomBar()
     }
 
     override func viewDidLayoutSubviews() {
         super.viewDidLayoutSubviews()
-
-        view.bringSubviewToFront(feedBarBackground)
         view.bringSubviewToFront(barBackground)
+
+        // 原案の表示幅366ptに対する比率で、青い円と鉛筆を一緒に拡大する。
+        // 横向きや大画面でもバーに収まるよう、直径は43〜48ptに制限する。
+        let scale = min(48.0 / 43, max(1, view.safeAreaLayoutGuide.layoutFrame.width / 366))
+        pencil.transform = CGAffineTransform(scaleX: scale, y: scale)
     }
 
-    func configureBottomBar(items: [BottomTabItem]) {
-        // iOS 26の浮遊する標準バーは使わず、画面下端につながるバーを表示する。
-        tabBar.isHidden = true
-        buttonStack.arrangedSubviews.forEach { $0.removeFromSuperview() }
-
-        tabButtons = items.enumerated().map { index, item in
-            makeTabButton(
-                tab: item.tab,
-                accessibilityLabel: item.accessibilityLabel,
-                index: index
-            )
+    func configureTabs() {
+        let featured = HotwireTab(
+            id: "featured", title: "注目", image: UIImage(named: "Lucide-heart"), url: AppConfiguration.rootURL
+        )
+        let recent = HotwireTab(
+            id: "recent", title: "新着", image: UIImage(named: "Lucide-clock-3"), url: AppConfiguration.url(path: "tanka")
+        )
+        let notifications = HotwireTab(
+            id: "notifications", title: "通知", image: UIImage(named: "Lucide-bell"),
+            url: AppConfiguration.url(path: "notifications")
+        )
+        let items = [featured, recent, notifications]
+        load(items)
+        if #available(iOS 18.0, *) {
+            setTabBarHidden(true, animated: false)
+        } else {
+            tabBar.isHidden = true
         }
-        tabButtons.forEach(buttonStack.addArrangedSubview)
-        buttonStack.insertArrangedSubview(makeComposeButton(), at: tabButtons.count / 2)
 
-        updateSelection(selectedIndex: selectedIndex)
-        reserveSpaceForBottomBar()
-    }
+        for item in items {
+            guard let navigation = navigator(for: item)?.rootViewController else { continue }
+            navigation.additionalSafeAreaInsets.bottom = barContentHeight
+            if item.id == featured.id || item.id == recent.id {
+                navigation.delegate = self
+                navigation.setNavigationBarHidden(true, animated: false)
+            }
+        }
 
-    func configureFeedBar(items: [FeedTabItem], in tab: HotwireTab) {
-        feedItems = items
-        feedTab = tab
-        feedButtons.forEach { $0.removeFromSuperview() }
-        feedSelectionIndicatorCenterXConstraint?.isActive = false
-        feedSelectionIndicatorCenterXConstraint = nil
-        selectedFeedIndex = nil
-
-        feedButtons = items.enumerated().map { index, item in
-            let button = FeedTabButton(title: item.title)
+        // 投稿とメニューは現在のタブ上で開き、独立した履歴を持たない。
+        tabButtons = items.enumerated().map { index, item in
+            let button = makeButton(title: item.title, image: item.image)
             button.tag = index
-            button.addTarget(self, action: #selector(selectFeed(_:)), for: .touchUpInside)
+            button.addTarget(self, action: #selector(selectTab(_:)), for: .touchUpInside)
             return button
         }
-        feedButtons.forEach(feedButtonStack.addArrangedSubview)
+        tabButtons.forEach(buttonStack.addArrangedSubview)
+        buttonStack.insertArrangedSubview(makeComposeButton(), at: 2)
 
-        guard let navigator = navigator(for: tab) else { return }
-
-        currentFeedURL = navigator.session.webView.url ?? tab.url
-        feedURLObservation = navigator.session.webView.observe(\.url, options: [.new]) {
-            [weak self] webView, _ in
-            self?.updateFeedBar(for: webView.url)
-        }
-        updateFeedBar(for: currentFeedURL)
-    }
-
-    private func setupFeedBar() {
-        feedBarBackground.translatesAutoresizingMaskIntoConstraints = false
-        feedBarBackground.backgroundColor = .systemBackground
-        feedBarBackground.isHidden = true
-        view.addSubview(feedBarBackground)
-
-        feedButtonStack.translatesAutoresizingMaskIntoConstraints = false
-        feedButtonStack.axis = .horizontal
-        feedButtonStack.distribution = .fillEqually
-        feedBarBackground.addSubview(feedButtonStack)
-
-        feedSelectionIndicator.translatesAutoresizingMaskIntoConstraints = false
-        feedSelectionIndicator.backgroundColor = .utakataBlue
-        feedSelectionIndicator.layer.cornerRadius = 1
-        feedSelectionIndicator.isHidden = true
-        feedBarBackground.addSubview(feedSelectionIndicator)
-
-        NSLayoutConstraint.activate([
-            feedBarBackground.leadingAnchor.constraint(equalTo: view.leadingAnchor),
-            feedBarBackground.trailingAnchor.constraint(equalTo: view.trailingAnchor),
-            feedBarBackground.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor),
-            feedBarBackground.heightAnchor.constraint(equalToConstant: feedBarHeight),
-
-            feedButtonStack.centerXAnchor.constraint(equalTo: view.safeAreaLayoutGuide.centerXAnchor),
-            feedButtonStack.widthAnchor.constraint(equalToConstant: 288),
-            feedButtonStack.topAnchor.constraint(equalTo: feedBarBackground.topAnchor),
-            feedButtonStack.bottomAnchor.constraint(equalTo: feedBarBackground.bottomAnchor),
-
-            feedSelectionIndicator.bottomAnchor.constraint(equalTo: feedBarBackground.bottomAnchor, constant: -2),
-            feedSelectionIndicator.widthAnchor.constraint(equalToConstant: 24),
-            feedSelectionIndicator.heightAnchor.constraint(equalToConstant: 2)
-        ])
+        let menu = makeButton(title: "メニュー", image: UIImage(named: "Lucide-menu"))
+        menu.addTarget(self, action: #selector(showMenu), for: .touchUpInside)
+        buttonStack.addArrangedSubview(menu)
+        updateSelection()
     }
 
     private func setupBottomBar() {
         barBackground.translatesAutoresizingMaskIntoConstraints = false
-        barBackground.backgroundColor = .systemBackground
+        barBackground.backgroundColor = .white
         view.addSubview(barBackground)
 
         let separator = UIView()
         separator.translatesAutoresizingMaskIntoConstraints = false
-        separator.backgroundColor = .separator
+        separator.backgroundColor = UIColor(white: 237 / 255, alpha: 1)
         barBackground.addSubview(separator)
 
         buttonStack.translatesAutoresizingMaskIntoConstraints = false
-        buttonStack.axis = .horizontal
         buttonStack.distribution = .fillEqually
         barBackground.addSubview(buttonStack)
 
+        let safeArea = view.safeAreaLayoutGuide
         NSLayoutConstraint.activate([
             barBackground.leadingAnchor.constraint(equalTo: view.leadingAnchor),
             barBackground.trailingAnchor.constraint(equalTo: view.trailingAnchor),
-            barBackground.topAnchor.constraint(
-                equalTo: view.safeAreaLayoutGuide.bottomAnchor,
-                constant: -barContentHeight
-            ),
+            barBackground.topAnchor.constraint(equalTo: safeArea.bottomAnchor, constant: -barContentHeight),
             barBackground.bottomAnchor.constraint(equalTo: view.bottomAnchor),
 
             separator.leadingAnchor.constraint(equalTo: barBackground.leadingAnchor),
             separator.trailingAnchor.constraint(equalTo: barBackground.trailingAnchor),
             separator.topAnchor.constraint(equalTo: barBackground.topAnchor),
-            separator.heightAnchor.constraint(equalToConstant: 1 / UIScreen.main.scale),
+            separator.heightAnchor.constraint(equalToConstant: 1),
 
-            buttonStack.leadingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.leadingAnchor),
-            buttonStack.trailingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.trailingAnchor),
-            buttonStack.topAnchor.constraint(equalTo: barBackground.topAnchor),
-            buttonStack.bottomAnchor.constraint(equalTo: view.safeAreaLayoutGuide.bottomAnchor)
+            buttonStack.leadingAnchor.constraint(equalTo: safeArea.leadingAnchor, constant: 5),
+            buttonStack.trailingAnchor.constraint(equalTo: safeArea.trailingAnchor, constant: -5),
+            buttonStack.topAnchor.constraint(equalTo: separator.bottomAnchor),
+            buttonStack.bottomAnchor.constraint(equalTo: safeArea.bottomAnchor)
         ])
+    }
+
+    private func makeButton(title: String, image: UIImage?) -> UIButton {
+        var config = UIButton.Configuration.plain()
+        config.image = image
+        config.imagePlacement = .top
+        config.imagePadding = 3
+        config.contentInsets = .zero
+        config.title = title
+        config.titleTextAttributesTransformer = UIConfigurationTextAttributesTransformer { attributes in
+            var result = attributes
+            result.font = .systemFont(ofSize: 11)
+            return result
+        }
+        let button = UIButton(configuration: config)
+        button.tintColor = .utakataGray
+        return button
     }
 
     private func makeComposeButton() -> UIButton {
         let button = UIButton(type: .system)
-        let configuration = UIImage.SymbolConfiguration(pointSize: 36, weight: .regular)
-        button.setImage(UIImage(systemName: "pencil.circle.fill", withConfiguration: configuration), for: .normal)
-        button.tintColor = .utakataBlue
+        pencil.contentMode = .center
+        pencil.tintColor = .white
+        pencil.backgroundColor = .utakataBlue
+        pencil.layer.cornerRadius = 21.5
+        pencil.translatesAutoresizingMaskIntoConstraints = false
+        button.addSubview(pencil)
+        NSLayoutConstraint.activate([
+            pencil.centerXAnchor.constraint(equalTo: button.centerXAnchor),
+            pencil.centerYAnchor.constraint(equalTo: button.centerYAnchor),
+            pencil.widthAnchor.constraint(equalToConstant: 43),
+            pencil.heightAnchor.constraint(equalToConstant: 43)
+        ])
         button.accessibilityLabel = "短歌を詠む"
         button.addTarget(self, action: #selector(composePost), for: .touchUpInside)
         return button
     }
 
-    private func makeTabButton(
-        tab: HotwireTab,
-        accessibilityLabel: String,
-        index: Int
-    ) -> UIButton {
-        let button = UIButton(type: .custom)
-        let normalConfiguration = UIImage.SymbolConfiguration(pointSize: 21, weight: .regular)
-        let selectedConfiguration = UIImage.SymbolConfiguration(pointSize: 21, weight: .semibold)
-
-        button.tag = index
-        button.setImage(tab.image?.applyingSymbolConfiguration(normalConfiguration), for: .normal)
-        button.setImage(
-            (tab.selectedImage ?? tab.image)?.applyingSymbolConfiguration(selectedConfiguration),
-            for: .selected
-        )
-        button.accessibilityLabel = accessibilityLabel
-        button.addTarget(self, action: #selector(selectTab(_:)), for: .touchUpInside)
-
-        return button
-    }
-
     @objc private func selectTab(_ sender: UIButton) {
-        let index = sender.tag
-
         if #available(iOS 18.0, *) {
-            guard tabs.indices.contains(index) else { return }
-            selectedTab = tabs[index]
+            selectedTab = tabs[sender.tag]
         } else {
-            guard viewControllers?.indices.contains(index) == true else { return }
-            selectedIndex = index
+            selectedIndex = sender.tag
         }
-
         activeNavigator.start()
-        updateSelection(selectedIndex: index)
-        updateFeedBar(for: currentFeedURL)
+        updateSelection()
     }
 
-    @objc private func composePost() {
-        guard presentedViewController == nil else { return }
-
-        activeNavigator.route(AppConfiguration.url(path: "tanka/new"))
-    }
-
-    @objc private func selectFeed(_ sender: UIButton) {
-        let index = sender.tag
-
-        guard feedItems.indices.contains(index),
-              let feedTab,
-              let navigator = navigator(for: feedTab) else { return }
-
-        if feedIndex(for: currentFeedURL) == index { return }
-
-        let item = feedItems[index]
-        currentFeedURL = item.url
-        updateFeedSelection(selectedIndex: index, animated: true)
-        navigator.route(item.url, options: VisitOptions(action: .replace))
-    }
-
-    private func updateSelection(selectedIndex: Int) {
+    private func updateSelection() {
         for (index, button) in tabButtons.enumerated() {
-            button.isSelected = index == selectedIndex
-            button.tintColor = button.isSelected ? .label : .secondaryLabel
-
-            if button.isSelected {
+            // UIButtonの選択背景は付けず、色と読み上げで選択状態を伝える。
+            let selected = index == selectedIndex
+            button.tintColor = selected ? .utakataBlue : .utakataGray
+            if selected {
                 button.accessibilityTraits.insert(.selected)
             } else {
                 button.accessibilityTraits.remove(.selected)
@@ -238,129 +159,36 @@ final class BottomTabBarController: HotwireTabBarController {
         }
     }
 
-    private func updateFeedBar(for url: URL?) {
-        currentFeedURL = url
-
-        let nextSelectedIndex = feedIndex(for: url)
-        let shouldShow = nextSelectedIndex != nil && isFeedTabSelected
-        let shouldAnimateSelection = !feedBarBackground.isHidden && shouldShow
-        feedBarBackground.isHidden = !shouldShow
-
-        if let feedTab, let navigator = navigator(for: feedTab) {
-            navigator.rootViewController.additionalSafeAreaInsets.top = shouldShow ? feedBarHeight : 0
-            navigator.rootViewController.setNavigationBarHidden(shouldShow, animated: false)
-        }
-
-        if let nextSelectedIndex {
-            updateFeedSelection(
-                selectedIndex: nextSelectedIndex,
-                animated: shouldAnimateSelection
-            )
-        }
+    @objc private func composePost() {
+        guard presentedViewController == nil else { return }
+        activeNavigator.route(AppConfiguration.url(path: "tanka/new"))
     }
 
-    private var isFeedTabSelected: Bool {
-        guard let feedTab, let navigator = navigator(for: feedTab) else { return false }
-
-        return activeNavigator === navigator
-    }
-
-    private func feedIndex(for url: URL?) -> Int? {
-        guard let url else { return nil }
-
-        return feedItems.firstIndex { item in
-            item.url.scheme == url.scheme &&
-                item.url.host == url.host &&
-                item.url.port == url.port &&
-                normalizedPath(of: item.url) == normalizedPath(of: url)
+    @objc private func showMenu() {
+        guard presentedViewController == nil else { return }
+        let menu = MenuViewController { [weak self] url in
+            self?.activeNavigator.route(url)
         }
-    }
-
-    private func normalizedPath(of url: URL) -> String {
-        let path = url.path
-
-        if path.isEmpty {
-            return "/"
-        } else if path.count > 1 && path.hasSuffix("/") {
-            return String(path.dropLast())
-        } else {
-            return path
-        }
-    }
-
-    private func updateFeedSelection(selectedIndex: Int, animated: Bool = false) {
-        guard feedButtons.indices.contains(selectedIndex) else { return }
-
-        for (index, button) in feedButtons.enumerated() {
-            button.isSelected = index == selectedIndex
-        }
-
-        guard self.selectedFeedIndex != selectedIndex else { return }
-
-        feedBarBackground.layoutIfNeeded()
-        feedSelectionIndicatorCenterXConstraint?.isActive = false
-
-        let centerXConstraint = feedSelectionIndicator.centerXAnchor.constraint(
-            equalTo: feedButtons[selectedIndex].centerXAnchor
-        )
-        centerXConstraint.isActive = true
-        feedSelectionIndicatorCenterXConstraint = centerXConstraint
-        feedSelectionIndicator.isHidden = false
-        self.selectedFeedIndex = selectedIndex
-
-        if animated {
-            UIView.animate(
-                withDuration: 0.3,
-                delay: 0,
-                options: [.curveEaseInOut, .beginFromCurrentState, .allowUserInteraction]
-            ) {
-                self.feedBarBackground.layoutIfNeeded()
-            }
-        } else {
-            feedBarBackground.layoutIfNeeded()
-        }
-    }
-
-    private func reserveSpaceForBottomBar() {
-        viewControllers?.forEach { viewController in
-            viewController.additionalSafeAreaInsets.bottom = barContentHeight
-        }
+        let sheet = UINavigationController(rootViewController: menu)
+        sheet.modalPresentationStyle = .pageSheet
+        sheet.sheetPresentationController?.detents = [.medium(), .large()]
+        sheet.sheetPresentationController?.prefersGrabberVisible = true
+        present(sheet, animated: true)
     }
 }
 
-private final class FeedTabButton: UIButton {
-    override var isSelected: Bool {
-        didSet {
-            titleLabel?.font = .systemFont(ofSize: 15, weight: isSelected ? .semibold : .regular)
-
-            if isSelected {
-                accessibilityTraits.insert(.selected)
-            } else {
-                accessibilityTraits.remove(.selected)
-            }
-        }
-    }
-
-    init(title: String) {
-        super.init(frame: .zero)
-
-        setTitle(title, for: .normal)
-        setTitleColor(.secondaryLabel, for: .normal)
-        setTitleColor(.label, for: .selected)
-        accessibilityLabel = title
-    }
-
-    @available(*, unavailable)
-    required init?(coder: NSCoder) {
-        fatalError("init(coder:) has not been implemented")
+extension BottomTabBarController: UINavigationControllerDelegate {
+    func navigationController(
+        _ navigationController: UINavigationController,
+        willShow viewController: UIViewController,
+        animated: Bool
+    ) {
+        let isFeed = viewController === navigationController.viewControllers.first
+        navigationController.setNavigationBarHidden(isFeed, animated: animated)
     }
 }
 
 private extension UIColor {
-    static let utakataBlue = UIColor(
-        red: 0,
-        green: CGFloat(0x95) / 255,
-        blue: CGFloat(0xD9) / 255,
-        alpha: 1
-    )
+    static let utakataBlue = UIColor(red: 0, green: 149 / 255, blue: 217 / 255, alpha: 1)
+    static let utakataGray = UIColor(red: 102 / 255, green: 107 / 255, blue: 112 / 255, alpha: 1)
 }
