@@ -231,9 +231,8 @@ extension BottomTabBarController: UINavigationControllerDelegate {
     ) {
         let isRoot = viewController === navigationController.viewControllers.first
         let isFeed = isRoot && navigationController !== notificationNavigation
-        let reading = !isRoot && (viewController as? VisitableViewController)?.readingTopSpace != nil
+        let reading = !isRoot && (viewController as? VisitableViewController)?.isReadingPage == true
         navigationController.setNavigationBarHidden(isFeed || reading, animated: animated)
-        if reading { viewController.installReadingBackButton() }
     }
 
     func navigationController(
@@ -264,53 +263,10 @@ extension BottomTabBarController: UIGestureRecognizerDelegate {
 }
 
 private extension VisitableViewController {
-    // 本番HTMLの上余白内に収めて、一文字目をタップできるようにする。
-    var readingTopSpace: CGFloat? {
+    var isReadingPage: Bool {
         let path = initialVisitableURL.path
-        if ["/timeline", "/tanka", "/tanka/popular", "/"].contains(path) { return 27 }
-        if path == "/native/mypage" || path.range(of: "^/(kajin|tanka)/[0-9]+$", options: .regularExpression) != nil {
-            return 24
-        }
-        return nil
-    }
-}
-
-private final class ReadingBackButton: UIButton {}
-
-private extension UIViewController {
-    func installReadingBackButton() {
-        guard let height = (self as? VisitableViewController)?.readingTopSpace,
-              !view.subviews.contains(where: { $0 is ReadingBackButton }) else { return }
-
-        let button = ReadingBackButton(type: .system)
-        button.setImage(UIImage(named: "Lucide-chevron-left"), for: .normal)
-        button.tintColor = .utakataGray
-        button.accessibilityLabel = "戻る"
-        button.addAction(UIAction { [weak self] _ in
-            guard let navigation = self?.navigationController,
-                  navigation.topViewController === self, navigation.transitionCoordinator == nil else { return }
-            navigation.popViewController(animated: true)
-        }, for: .touchUpInside)
-
-        // 長い歌を縦に送っても矢印と本文が重ならないようにする。
-        let paper = UIView()
-        paper.backgroundColor = .white
-        paper.isUserInteractionEnabled = false
-        for element in [paper, button] {
-            element.translatesAutoresizingMaskIntoConstraints = false
-            view.addSubview(element)
-        }
-        let safe = view.safeAreaLayoutGuide
-        NSLayoutConstraint.activate([
-            paper.topAnchor.constraint(equalTo: view.topAnchor),
-            paper.leadingAnchor.constraint(equalTo: view.leadingAnchor),
-            paper.trailingAnchor.constraint(equalTo: view.trailingAnchor),
-            paper.bottomAnchor.constraint(equalTo: button.bottomAnchor),
-            button.topAnchor.constraint(equalTo: safe.topAnchor),
-            button.leadingAnchor.constraint(equalTo: safe.leadingAnchor),
-            button.widthAnchor.constraint(equalToConstant: 56),
-            button.heightAnchor.constraint(equalToConstant: height)
-        ])
+        return ["/", "/timeline", "/tanka", "/tanka/popular", "/native/mypage"].contains(path)
+            || path.range(of: "^/(kajin|tanka)/[0-9]+$", options: .regularExpression) != nil
     }
 }
 
