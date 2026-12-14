@@ -584,6 +584,9 @@ body.hotwire-native .tanka-index {
 
 /* 右端を scrollLeft = 0 に保ち、縦方向はページ全体でスクロールする。 */
 .reading-page {
+  /* 1首73pxを上限に、狭い画面でも5首を収める。 */
+  max-width: calc(73px * 5);
+  margin-inline: auto;
   display: flex;
   flex-direction: row-reverse;
   align-items: flex-start;
