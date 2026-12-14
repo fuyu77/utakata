@@ -3,7 +3,6 @@ import UIKit
 
 final class BottomTabBarController: HotwireTabBarController {
     private weak var notificationNavigation: UINavigationController?
-    private let originalDelegates = NSMapTable<UIGestureRecognizer, UIGestureRecognizerDelegate>.weakToWeakObjects()
     private let barContentHeight: CGFloat = 59
     private let barBackground = UIView()
     private let pencil = UIImageView(image: UIImage(named: "Lucide-pencil"))
@@ -233,24 +232,9 @@ extension BottomTabBarController: UINavigationControllerDelegate {
         let isFeed = isRoot && navigationController !== notificationNavigation
         let reading = !isRoot && (viewController as? VisitableViewController)?.isReadingPage == true
         navigationController.setNavigationBarHidden(isFeed || reading, animated: animated)
-    }
 
-    func navigationController(
-        _ navigationController: UINavigationController,
-        didShow viewController: UIViewController,
-        animated: Bool
-    ) {
-        // 標準バーを隠した紙面でも、左端からの戻る操作を有効にする。
-        guard let gesture = navigationController.interactivePopGestureRecognizer else { return }
-        if gesture.delegate !== self {
-            originalDelegates.setObject(gesture.delegate, forKey: gesture)
-        }
-        if navigationController.isNavigationBarHidden && navigationController.viewControllers.count > 1 {
-            gesture.delegate = self
-            gesture.isEnabled = true
-        } else if gesture.delegate === self {
-            gesture.delegate = originalDelegates.object(forKey: gesture)
-        }
+        // 起動時に未選択のタブにも適用するため、画面表示時に設定する。
+        navigationController.interactivePopGestureRecognizer?.delegate = self
     }
 }
 
