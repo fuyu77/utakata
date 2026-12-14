@@ -1,11 +1,15 @@
 <% @title = 'フォロー中' %>
 
-<div class="vertical serif tanka-index text-nowrap mt-4">
-  <div class="mx-4">
-    <%= paginate @posts %>
+<% if hotwire_native_app? %>
+  <%= render 'posts/reading_page', posts: @posts, paginate_posts: true %>
+<% else %>
+  <div class="vertical serif tanka-index text-nowrap mt-4">
+    <div class="mx-4">
+      <%= paginate @posts %>
+    </div>
+    <%= render 'posts/posts', posts: @posts, show_avatar: true %>
+    <div class="mx-4">
+      <%= paginate @posts %>
+    </div>
   </div>
-  <%= render 'posts/posts', posts: @posts, show_avatar: true %>
-  <div class="mx-4">
-    <%= paginate @posts %>
-  </div>
-</div>
+<% end %>

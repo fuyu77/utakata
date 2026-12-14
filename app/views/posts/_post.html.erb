@@ -1,22 +1,30 @@
+<%# locals: (post:, show_avatar:, reading_page: false) %>
 <div class="vertical-flex p">
-  <div>
+  <div class="poem-text">
     <%= link_to post.tanka.html_safe, post_path(post), class: 'tanka-link' %>
   </div>
-  <% if current_user && current_user.id != post.user_id %>
-    <% if post.followings.any? { |following| following.follower_id == current_user.id } %>
-      <%= render 'favorites/unlike', post: post, size: 'sm' %>
+  <div class="poem-likes">
+    <% size = reading_page ? 'reading' : 'sm' %>
+    <% if current_user && current_user.id != post.user_id %>
+      <% if post.followings.any? { |following| following.follower_id == current_user.id } %>
+        <%= render 'favorites/unlike', post: post, size: size %>
+      <% else %>
+        <%= render 'favorites/like', post: post, size: size %>
+      <% end %>
     <% else %>
-      <%= render 'favorites/like', post: post, size: 'sm' %>
+      <div>
+        <% if reading_page %>
+          <%= render 'favorites/reading_heart', filled: false %>
+        <% else %>
+          <i class="sm bi bi-suit-heart-fill bi-vertical"></i>
+        <% end %>
+      </div>
     <% end %>
-  <% else %>
-    <div>
-      <i class="sm bi bi-suit-heart-fill bi-vertical"></i>
-    </div>
-  <% end %>
-  <%= render 'favorites/favorites_count', post: post, size: 'sm' %>
+    <%= render 'favorites/favorites_count', post: post, size: size %>
+  </div>
   <% if show_avatar %>
     <div>
-      <%= link_to avatar_image_tag(post.user, :small, class: 'rounded align-baseline'), user_path(post.user) %>
+      <%= link_to avatar_image_tag(post.user, :small, class: reading_page ? 'poem-avatar' : 'rounded align-baseline'), user_path(post.user) %>
     </div>
   <% end %>
 </div>

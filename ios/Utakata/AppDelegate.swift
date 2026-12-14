@@ -101,6 +101,16 @@ private struct UtakataSafariHandler: RouteDecisionHandler {
 }
 
 private final class UtakataWebViewController: HotwireWebViewController {
+    override func viewDidLayoutSubviews() {
+        super.viewDidLayoutSubviews()
+        guard let webView = visitableView.webView else { return }
+
+        // タブの初回表示でWebViewの下側の余白がまだ0の場合も、画面側の値でsvhを決める。
+        let insets = view.safeAreaInsets
+        guard webView.maximumViewportInset != insets else { return }
+        webView.setMinimumViewportInset(.zero, maximumViewportInset: insets)
+    }
+
     override func viewDidLoad() {
         super.viewDidLoad()
         // WebViewが表示されるまでの背景も紙面と同じ白にする。

@@ -578,6 +578,110 @@ body.hotwire-native .tanka-index {
   gap: 0.5rem;
 }
 
+.poem-likes {
+  display: contents;
+}
+
+/* 右端を scrollLeft = 0 に保ち、縦方向はページ全体でスクロールする。 */
+.reading-page {
+  /* 本文18pxと二字半の空き。ルビもこの行送りの中に収める。 */
+  --poem-pitch: 63px;
+  display: flex;
+  flex-direction: row-reverse;
+  align-items: flex-start;
+  padding: 27px 0 23px;
+  background: #fff;
+}
+
+/* 一首の両側の22.5pxに13.5pxを足し、本文までの余白を二字分にする。 */
+.reading-page::before,
+.reading-page::after {
+  content: "";
+  flex: 0 0 13.5px;
+}
+
+.reading-page > .vertical {
+  margin-right: 13.5px;
+}
+
+body.hotwire-native .reading-page {
+  min-height: 100svh;
+}
+
+.reading-page .vertical-flex {
+  flex: 0 0 var(--poem-pitch);
+  min-width: 0;
+  flex-direction: column;
+  gap: 5px;
+  margin: 0;
+}
+
+.reading-page .poem-text {
+  /* 上下の余白50px、いいね44px、画像22px、間隔10pxと下端のゆとり13px */
+  min-height: max(0px, 100svh - 139px);
+  padding-bottom: 6px;
+  writing-mode: vertical-rl;
+  white-space: nowrap;
+  font:
+    400 18px / var(--poem-pitch) "Hiragino Mincho ProN",
+    "Yu Mincho",
+    "Noto Serif JP",
+    serif;
+  font-kerning: none;
+  font-variant-east-asian: full-width;
+}
+
+.reading-page .tanka-link {
+  color: #191919;
+}
+
+.reading-page rt {
+  font-size: 50%;
+}
+
+.reading-page .poem-likes {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  width: 46px;
+  height: 44px;
+  line-height: 1;
+}
+
+.reading-page .poem-likes a,
+.reading-page .poem-likes svg {
+  display: block;
+  color: #666b70;
+}
+
+.reading-page .poem-likes a::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+
+.reading-page .favorites-count {
+  color: #666b70;
+  font:
+    12px -apple-system,
+    sans-serif;
+}
+
+.reading-page .poem-likes:has([data-turbo-method="delete"]) svg,
+.reading-page .poem-likes:has([data-turbo-method="delete"]) .favorites-count {
+  color: #d45972;
+}
+
+.poem-avatar {
+  width: 22px;
+  height: 22px;
+  display: block;
+  border-radius: 7px;
+}
+
 @media (max-width: 767px) {
   .tanka-image-modal__dialog {
     width: min(100% - 1rem, 360px);

@@ -1,6 +1,6 @@
 <% count = post.likes_count(excluding: blocked_ids_for_counts) %>
 <div id="<%= "favorites_count_#{dom_id(post)}" %>" class="<%= size %> favorites-count">
-  <% if size == 'sm' %>
+  <% if size == 'sm' || size == 'reading' %>
     <%= count %>
   <% else %>
     <%= link_to count, posts_post_followers_path(post), class: 'favorites-count-link' %>
