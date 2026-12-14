@@ -230,6 +230,16 @@ extension BottomTabBarController: UINavigationControllerDelegate {
 }
 
 extension BottomTabBarController: UIGestureRecognizerDelegate {
+    // 左端からの戻る操作が成立するかを、紙面の横スクロールより先に判定する。
+    func gestureRecognizer(
+        _ gestureRecognizer: UIGestureRecognizer,
+        shouldBeRequiredToFailBy otherGestureRecognizer: UIGestureRecognizer
+    ) -> Bool {
+        guard let scrollView = otherGestureRecognizer.view as? UIScrollView else { return false }
+        return otherGestureRecognizer === scrollView.panGestureRecognizer
+            && activeNavigator.rootViewController.viewControllers.count > 1
+    }
+
     func gestureRecognizerShouldBegin(_ gestureRecognizer: UIGestureRecognizer) -> Bool {
         let navigation = activeNavigator.rootViewController
         return navigation.interactivePopGestureRecognizer === gestureRecognizer
