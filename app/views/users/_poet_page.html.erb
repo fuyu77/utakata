@@ -2,7 +2,7 @@
 <% other_user = current_user && current_user != user %>
 <% web_mypage = current_user == user && !hotwire_native_app? %>
 
-<section id="<%= dom_id(user, :poet_page) %>" class="vertical serif tanka-index text-nowrap pt-4 poet-page" aria-label="投稿した短歌">
+<section id="<%= dom_id(user, :poet_page) %>" class="vertical serif tanka-index text-nowrap poet-page <%= hotwire_native_app? ? 'reading-with-back' : 'pt-4' %>" aria-label="投稿した短歌">
   <div class="poet-signature horizontal">
     <%= avatar_image_tag(user, :original, class: 'rounded') %>
     <h1 class="vertical serif"><%= user.name %></h1>

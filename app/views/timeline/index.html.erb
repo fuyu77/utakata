@@ -1,7 +1,7 @@
 <% @title = 'フォロー中' %>
 
 <% if hotwire_native_app? %>
-  <%= render 'posts/reading_page', posts: @posts, paginate_posts: true %>
+  <%= render 'posts/reading_page', posts: @posts, paginate_posts: true, back_button: true %>
 <% else %>
   <div class="vertical serif tanka-index text-nowrap mt-4">
     <div class="mx-4">

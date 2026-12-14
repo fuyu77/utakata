@@ -1,5 +1,5 @@
-<%# locals: (posts:, paginate_posts: false) %>
-<div class="tanka-index reading-page">
+<%# locals: (posts:, paginate_posts: false, back_button: false) %>
+<div class="<%= class_names('tanka-index reading-page', 'reading-with-back': back_button) %>">
   <%= render partial: 'posts/post', collection: posts, locals: { show_avatar: true, reading_page: true } %>
   <% if paginate_posts && posts.total_pages > 1 %>
     <div class="vertical">
