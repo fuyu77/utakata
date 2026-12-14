@@ -593,6 +593,10 @@ body.hotwire-native .tanka-index {
   background: #fff;
 }
 
+body.hotwire-native .reading-page {
+  min-height: 100svh;
+}
+
 .reading-page .vertical-flex {
   flex: 0 0 var(--poem-pitch);
   min-width: 0;
@@ -603,7 +607,7 @@ body.hotwire-native .tanka-index {
 
 .reading-page .poem-text {
   /* 上下の余白50px、いいね44px、画像22px、間隔10pxと下端のゆとり13px */
-  min-height: max(0px, 100vh - 139px);
+  min-height: max(0px, 100svh - 139px);
   padding-bottom: 6px;
   writing-mode: vertical-rl;
   white-space: nowrap;
