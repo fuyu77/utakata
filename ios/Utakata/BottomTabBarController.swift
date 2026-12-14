@@ -2,7 +2,6 @@ import HotwireNative
 import UIKit
 
 final class BottomTabBarController: HotwireTabBarController {
-    private weak var notificationNavigation: UINavigationController?
     private let barContentHeight: CGFloat = 59
     private let barBackground = UIView()
     private let pencil = UIImageView(image: UIImage(named: "Lucide-pencil"))
@@ -37,7 +36,6 @@ final class BottomTabBarController: HotwireTabBarController {
         )
         let items = [featured, recent, notifications]
         load(items)
-        notificationNavigation = navigator(for: notifications)?.rootViewController
         if #available(iOS 18.0, *) {
             setTabBarHidden(true, animated: false)
         } else {
@@ -48,9 +46,7 @@ final class BottomTabBarController: HotwireTabBarController {
             guard let navigation = navigator(for: item)?.rootViewController else { continue }
             navigation.additionalSafeAreaInsets.bottom = barContentHeight
             navigation.delegate = self
-            if item.id == featured.id || item.id == recent.id {
-                navigation.setNavigationBarHidden(true, animated: false)
-            }
+            navigation.setNavigationBarHidden(true, animated: false)
         }
 
         // 投稿とメニューは現在のタブ上で開き、独立した履歴を持たない。
@@ -228,11 +224,6 @@ extension BottomTabBarController: UINavigationControllerDelegate {
         willShow viewController: UIViewController,
         animated: Bool
     ) {
-        let isRoot = viewController === navigationController.viewControllers.first
-        let isFeed = isRoot && navigationController !== notificationNavigation
-        let reading = !isRoot && (viewController as? VisitableViewController)?.isReadingPage == true
-        navigationController.setNavigationBarHidden(isFeed || reading, animated: animated)
-
         // 起動時に未選択のタブにも適用するため、画面表示時に設定する。
         navigationController.interactivePopGestureRecognizer?.delegate = self
     }
@@ -243,14 +234,6 @@ extension BottomTabBarController: UIGestureRecognizerDelegate {
         let navigation = activeNavigator.rootViewController
         return navigation.interactivePopGestureRecognizer === gestureRecognizer
             && navigation.viewControllers.count > 1 && navigation.transitionCoordinator == nil
-    }
-}
-
-private extension VisitableViewController {
-    var isReadingPage: Bool {
-        let path = initialVisitableURL.path
-        return ["/", "/timeline", "/tanka", "/tanka/popular", "/native/mypage"].contains(path)
-            || path.range(of: "^/(kajin|tanka)/[0-9]+$", options: .regularExpression) != nil
     }
 }
 
