@@ -584,9 +584,8 @@ body.hotwire-native .tanka-index {
 
 /* 右端を scrollLeft = 0 に保ち、縦方向はページ全体でスクロールする。 */
 .reading-page {
-  /* 1首73pxを上限に、狭い画面でも5首を収める。 */
-  max-width: calc(73px * 5);
-  margin-inline: auto;
+  /* 本文18pxと二字半の空き。ルビもこの行送りの中に収める。 */
+  --poem-pitch: 63px;
   display: flex;
   flex-direction: row-reverse;
   align-items: flex-start;
@@ -595,7 +594,7 @@ body.hotwire-native .tanka-index {
 }
 
 .reading-page .vertical-flex {
-  flex: 0 0 20%;
+  flex: 0 0 var(--poem-pitch);
   min-width: 0;
   flex-direction: column;
   gap: 5px;
@@ -609,12 +608,12 @@ body.hotwire-native .tanka-index {
   writing-mode: vertical-rl;
   white-space: nowrap;
   font:
-    400 18px / 1.45 "Hiragino Mincho ProN",
+    400 18px / var(--poem-pitch) "Hiragino Mincho ProN",
     "Yu Mincho",
     "Noto Serif JP",
     serif;
-  letter-spacing: 0.035em;
-  font-kerning: normal;
+  font-kerning: none;
+  font-variant-east-asian: full-width;
 }
 
 .reading-page .tanka-link {
@@ -623,7 +622,6 @@ body.hotwire-native .tanka-index {
 
 .reading-page rt {
   font-size: 50%;
-  letter-spacing: 0.05em;
 }
 
 .reading-page .poem-likes {
