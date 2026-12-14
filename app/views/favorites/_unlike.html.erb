@@ -1,3 +1,4 @@
 <div id="<%= "like_#{dom_id(post)}" %>">
-  <%= link_to content_tag(:i, '', class: "#{size} bi bi-suit-heart-fill bi-vertical"), favorite_path(post.id, size: size), data: { turbo_method: :delete }  %>
+  <% icon = size == 'reading' ? render('favorites/reading_heart', filled: true) : content_tag(:i, '', class: "#{size} bi bi-suit-heart-fill bi-vertical") %>
+  <%= link_to icon, favorite_path(post.id, size: size), aria: { label: 'いいねを取り消す' }, data: { turbo_method: :delete }  %>
 </div>

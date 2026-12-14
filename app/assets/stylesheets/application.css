@@ -593,6 +593,17 @@ body.hotwire-native .tanka-index {
   background: #fff;
 }
 
+/* 一首の両側の22.5pxに13.5pxを足し、本文までの余白を二字分にする。 */
+.reading-page::before,
+.reading-page::after {
+  content: "";
+  flex: 0 0 13.5px;
+}
+
+.reading-page > .vertical {
+  margin-right: 13.5px;
+}
+
 body.hotwire-native .reading-page {
   min-height: 100svh;
 }
@@ -640,15 +651,16 @@ body.hotwire-native .reading-page {
   line-height: 1;
 }
 
+.reading-page .poem-likes a,
+.reading-page .poem-likes svg {
+  display: block;
+  color: #666b70;
+}
+
 .reading-page .poem-likes a::after {
   content: "";
   position: absolute;
   inset: 0;
-}
-
-.reading-page .poem-likes .bi {
-  color: #666b70;
-  font-size: 16px;
 }
 
 .reading-page .favorites-count {
@@ -658,16 +670,16 @@ body.hotwire-native .reading-page {
     sans-serif;
 }
 
-.reading-page .poem-likes a .bi-suit-heart-fill,
-.reading-page .poem-likes:has(a .bi-suit-heart-fill) .favorites-count {
+.reading-page .poem-likes:has([data-turbo-method="delete"]) svg,
+.reading-page .poem-likes:has([data-turbo-method="delete"]) .favorites-count {
   color: #d45972;
 }
 
-.reading-page img.rounded {
+.poem-avatar {
   width: 22px;
   height: 22px;
   display: block;
-  filter: saturate(0.78);
+  border-radius: 7px;
 }
 
 @media (max-width: 767px) {
