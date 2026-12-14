@@ -45,10 +45,8 @@ final class BottomTabBarController: HotwireTabBarController {
         for item in items {
             guard let navigation = navigator(for: item)?.rootViewController else { continue }
             navigation.additionalSafeAreaInsets.bottom = barContentHeight
-            if item.id == featured.id || item.id == recent.id {
-                navigation.delegate = self
-                navigation.setNavigationBarHidden(true, animated: false)
-            }
+            navigation.delegate = self
+            navigation.setNavigationBarHidden(true, animated: false)
         }
 
         // 投稿とメニューは現在のタブ上で開き、独立した履歴を持たない。
@@ -226,8 +224,26 @@ extension BottomTabBarController: UINavigationControllerDelegate {
         willShow viewController: UIViewController,
         animated: Bool
     ) {
-        let isFeed = viewController === navigationController.viewControllers.first
-        navigationController.setNavigationBarHidden(isFeed, animated: animated)
+        // 起動時に未選択のタブにも適用するため、画面表示時に設定する。
+        navigationController.interactivePopGestureRecognizer?.delegate = self
+    }
+}
+
+extension BottomTabBarController: UIGestureRecognizerDelegate {
+    // 左端からの戻る操作が成立するかを、紙面の横スクロールより先に判定する。
+    func gestureRecognizer(
+        _ gestureRecognizer: UIGestureRecognizer,
+        shouldBeRequiredToFailBy otherGestureRecognizer: UIGestureRecognizer
+    ) -> Bool {
+        guard let scrollView = otherGestureRecognizer.view as? UIScrollView else { return false }
+        return otherGestureRecognizer === scrollView.panGestureRecognizer
+            && activeNavigator.rootViewController.viewControllers.count > 1
+    }
+
+    func gestureRecognizerShouldBegin(_ gestureRecognizer: UIGestureRecognizer) -> Bool {
+        let navigation = activeNavigator.rootViewController
+        return navigation.interactivePopGestureRecognizer === gestureRecognizer
+            && navigation.viewControllers.count > 1 && navigation.transitionCoordinator == nil
     }
 }
 
