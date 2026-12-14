@@ -1,4 +1,5 @@
 import HotwireNative
+import SafariServices
 import UIKit
 import WebKit
 
@@ -16,6 +17,11 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
         Hotwire.config.applicationUserAgentPrefix = "Utakata"
         Hotwire.config.showDoneButtonOnModals = true
         Hotwire.config.defaultViewController = { UtakataWebViewController(url: $0) }
+        Hotwire.registerRouteDecisionHandlers([
+            AppNavigationRouteDecisionHandler(),
+            UtakataSafariHandler(),
+            SystemNavigationRouteDecisionHandler()
+        ])
         let makeWebView = Hotwire.config.makeCustomWebView
         Hotwire.config.makeCustomWebView = { configuration in
             configuration.userContentController.addUserScript(
@@ -60,6 +66,38 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
             delete list.dataset.pageY;
         });
         """
+}
+
+private struct UtakataSafariHandler: RouteDecisionHandler {
+    let name = "utakata-safari"
+    private let safari = SafariViewControllerRouteDecisionHandler()
+
+    func matches(proposal: VisitProposal, configuration: Navigator.Configuration) -> Bool {
+        safari.matches(proposal: proposal, configuration: configuration)
+    }
+
+    func handle(
+        proposal: VisitProposal,
+        configuration: Navigator.Configuration,
+        navigator: Navigating
+    ) -> Router.Decision {
+        let url = proposal.url
+        Task { @MainActor in
+            let presenter = navigator.activeNavigationController
+            guard let scene = presenter.viewIfLoaded?.window?.windowScene else { return }
+
+            // 対応アプリを優先し、開けない場合はSafari標準の全画面遷移を使う。
+            let options = UIScene.OpenExternalURLOptions()
+            options.universalLinksOnly = true
+            if await scene.open(url, options: options) { return }
+
+            guard presenter.viewIfLoaded?.window != nil, presenter.presentedViewController == nil else { return }
+            let browser = SFSafariViewController(url: url)
+            browser.preferredControlTintColor = .tintColor
+            presenter.present(browser, animated: true)
+        }
+        return .cancel
+    }
 }
 
 private final class UtakataWebViewController: HotwireWebViewController {
