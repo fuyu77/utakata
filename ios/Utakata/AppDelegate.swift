@@ -105,8 +105,8 @@ private final class UtakataWebViewController: HotwireWebViewController {
         super.viewDidLayoutSubviews()
         guard let webView = visitableView.webView else { return }
 
-        // CSSのsvhにステータスバーや下部バーを除いた表示領域を伝える。
-        let insets = webView.safeAreaInsets
+        // タブの初回表示でWebViewの下側の余白がまだ0の場合も、画面側の値でsvhを決める。
+        let insets = view.safeAreaInsets
         guard webView.maximumViewportInset != insets else { return }
         webView.setMinimumViewportInset(.zero, maximumViewportInset: insets)
     }
