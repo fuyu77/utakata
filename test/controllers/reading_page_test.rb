@@ -20,23 +20,6 @@ class ReadingPageTest < ActionDispatch::IntegrationTest
     end
   end
 
-  test 'アプリでは戻るバーがある読書画面だけ上余白を詰める' do
-    sign_in users(:hanako)
-    headers = { 'User-Agent' => 'Utakata Hotwire Native iOS; Turbo Native iOS;' }
-
-    [posts_popular_index_path, posts_path].each do |path|
-      get path, headers: headers
-
-      assert_select '.reading-with-back', count: 0
-    end
-
-    [timeline_index_path, post_path(posts(:taro_first)), user_path(users(:taro))].each do |path|
-      get path, headers: headers
-
-      assert_select '.reading-with-back', count: 1
-    end
-  end
-
   test '紙面のいいねと取り消しでハートの塗りと操作が切り替わる' do
     song = posts(:taro_first)
     sign_in users(:hanako)

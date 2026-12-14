@@ -2,6 +2,8 @@ import HotwireNative
 import UIKit
 
 final class BottomTabBarController: HotwireTabBarController {
+    private weak var notificationNavigation: UINavigationController?
+    private let originalDelegates = NSMapTable<UIGestureRecognizer, UIGestureRecognizerDelegate>.weakToWeakObjects()
     private let barContentHeight: CGFloat = 59
     private let barBackground = UIView()
     private let pencil = UIImageView(image: UIImage(named: "Lucide-pencil"))
@@ -36,6 +38,7 @@ final class BottomTabBarController: HotwireTabBarController {
         )
         let items = [featured, recent, notifications]
         load(items)
+        notificationNavigation = navigator(for: notifications)?.rootViewController
         if #available(iOS 18.0, *) {
             setTabBarHidden(true, animated: false)
         } else {
@@ -45,8 +48,8 @@ final class BottomTabBarController: HotwireTabBarController {
         for item in items {
             guard let navigation = navigator(for: item)?.rootViewController else { continue }
             navigation.additionalSafeAreaInsets.bottom = barContentHeight
+            navigation.delegate = self
             if item.id == featured.id || item.id == recent.id {
-                navigation.delegate = self
                 navigation.setNavigationBarHidden(true, animated: false)
             }
         }
@@ -226,8 +229,88 @@ extension BottomTabBarController: UINavigationControllerDelegate {
         willShow viewController: UIViewController,
         animated: Bool
     ) {
-        let isFeed = viewController === navigationController.viewControllers.first
-        navigationController.setNavigationBarHidden(isFeed, animated: animated)
+        let isRoot = viewController === navigationController.viewControllers.first
+        let isFeed = isRoot && navigationController !== notificationNavigation
+        let reading = !isRoot && (viewController as? VisitableViewController)?.readingTopSpace != nil
+        navigationController.setNavigationBarHidden(isFeed || reading, animated: animated)
+        if reading { viewController.installReadingBackButton() }
+    }
+
+    func navigationController(
+        _ navigationController: UINavigationController,
+        didShow viewController: UIViewController,
+        animated: Bool
+    ) {
+        // 標準バーを隠した紙面でも、左端からの戻る操作を有効にする。
+        guard let gesture = navigationController.interactivePopGestureRecognizer else { return }
+        if gesture.delegate !== self {
+            originalDelegates.setObject(gesture.delegate, forKey: gesture)
+        }
+        if navigationController.isNavigationBarHidden && navigationController.viewControllers.count > 1 {
+            gesture.delegate = self
+            gesture.isEnabled = true
+        } else if gesture.delegate === self {
+            gesture.delegate = originalDelegates.object(forKey: gesture)
+        }
+    }
+}
+
+extension BottomTabBarController: UIGestureRecognizerDelegate {
+    func gestureRecognizerShouldBegin(_ gestureRecognizer: UIGestureRecognizer) -> Bool {
+        let navigation = activeNavigator.rootViewController
+        return navigation.interactivePopGestureRecognizer === gestureRecognizer
+            && navigation.viewControllers.count > 1 && navigation.transitionCoordinator == nil
+    }
+}
+
+private extension VisitableViewController {
+    // 本番HTMLの上余白内に収めて、一文字目をタップできるようにする。
+    var readingTopSpace: CGFloat? {
+        let path = initialVisitableURL.path
+        if ["/timeline", "/tanka", "/tanka/popular", "/"].contains(path) { return 27 }
+        if path == "/native/mypage" || path.range(of: "^/(kajin|tanka)/[0-9]+$", options: .regularExpression) != nil {
+            return 24
+        }
+        return nil
+    }
+}
+
+private final class ReadingBackButton: UIButton {}
+
+private extension UIViewController {
+    func installReadingBackButton() {
+        guard let height = (self as? VisitableViewController)?.readingTopSpace,
+              !view.subviews.contains(where: { $0 is ReadingBackButton }) else { return }
+
+        let button = ReadingBackButton(type: .system)
+        button.setImage(UIImage(named: "Lucide-chevron-left"), for: .normal)
+        button.tintColor = .utakataGray
+        button.accessibilityLabel = "戻る"
+        button.addAction(UIAction { [weak self] _ in
+            guard let navigation = self?.navigationController,
+                  navigation.topViewController === self, navigation.transitionCoordinator == nil else { return }
+            navigation.popViewController(animated: true)
+        }, for: .touchUpInside)
+
+        // 長い歌を縦に送っても矢印と本文が重ならないようにする。
+        let paper = UIView()
+        paper.backgroundColor = .white
+        paper.isUserInteractionEnabled = false
+        for element in [paper, button] {
+            element.translatesAutoresizingMaskIntoConstraints = false
+            view.addSubview(element)
+        }
+        let safe = view.safeAreaLayoutGuide
+        NSLayoutConstraint.activate([
+            paper.topAnchor.constraint(equalTo: view.topAnchor),
+            paper.leadingAnchor.constraint(equalTo: view.leadingAnchor),
+            paper.trailingAnchor.constraint(equalTo: view.trailingAnchor),
+            paper.bottomAnchor.constraint(equalTo: button.bottomAnchor),
+            button.topAnchor.constraint(equalTo: safe.topAnchor),
+            button.leadingAnchor.constraint(equalTo: safe.leadingAnchor),
+            button.widthAnchor.constraint(equalToConstant: 56),
+            button.heightAnchor.constraint(equalToConstant: height)
+        ])
     }
 }
 

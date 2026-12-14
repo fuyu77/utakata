@@ -589,15 +589,8 @@ body.hotwire-native .tanka-index {
   display: flex;
   flex-direction: row-reverse;
   align-items: flex-start;
-  --reading-top: 27px;
-  padding: var(--reading-top) 0 23px;
+  padding: 27px 0 23px;
   background: #fff;
-}
-
-/* 標準の戻るバーの下には本文の半字分だけ空ける。 */
-.reading-with-back {
-  --reading-top: 9px;
-  padding-top: var(--reading-top);
 }
 
 /* 一首の両側の22.5pxに13.5pxを足し、本文までの余白を二字分にする。 */
@@ -624,8 +617,8 @@ body.hotwire-native .reading-page {
 }
 
 .reading-page .poem-text {
-  /* 上余白と下余白23px、いいね44px、画像22px、間隔10pxと下端のゆとり13px */
-  min-height: max(0px, 100svh - var(--reading-top) - 112px);
+  /* 上下の余白50px、いいね44px、画像22px、間隔10pxと下端のゆとり13px */
+  min-height: max(0px, 100svh - 139px);
   padding-bottom: 6px;
   writing-mode: vertical-rl;
   white-space: nowrap;
