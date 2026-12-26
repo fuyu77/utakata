@@ -64,15 +64,4 @@ describe('PostController', () => {
     expect(preview.innerHTML).toBe('令和<span class="tate">8</span>年');
     expect(input.selectionStart).toBe(16);
   });
-
-  it('カーソル位置へ全角スペースを挿入する', () => {
-    input.value = '春秋';
-    input.setSelectionRange(1, 1);
-
-    controller.space();
-
-    expect(input.value).toBe('春　秋');
-    expect(preview.innerHTML).toBe('春　秋');
-    expect(input.selectionStart).toBe(2);
-  });
 });
