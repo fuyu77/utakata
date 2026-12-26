@@ -8,7 +8,6 @@ describe BlocksController do
 
   let(:user) { users(:hanako) }
   let(:other) { users(:taro) }
-  let(:native_headers) { { 'User-Agent' => 'Utakata Hotwire Native iOS; Turbo Native iOS;' } }
 
   it '未ログインでは一覧・作成・解除にログインが必要になる' do
     get blocks_path
@@ -34,7 +33,7 @@ describe BlocksController do
   it 'ブロック時にメールを送信しない' do
     sign_in user
     assert_no_emails do
-      post blocks_path(user_id: other.id), headers: native_headers, as: :turbo_stream
+      post blocks_path(user_id: other.id), as: :turbo_stream
     end
 
     assert user.blocks.exists?(blocked_user: other)
@@ -142,13 +141,5 @@ describe BlocksController do
     get user_path(other)
 
     assert_select 'a[href=?]', blocks_path, count: 0
-  end
-
-  it 'iOSのマイページから引き続きブロック一覧を開ける' do
-    sign_in user
-    get user_path(user), headers: native_headers
-
-    assert_select '.hotwire-native-only a[href=?]', blocks_path
-    assert_select '.poet-more', count: 0
   end
 end

@@ -10,13 +10,14 @@ describe PostsController do
       get posts_path
 
       assert_response :success
+      assert_select '.vertical.tanka-index .bi-suit-heart-fill'
       assert_includes response.body, posts(:hanako_first).tanka
     end
 
-    it 'Web版の切り替えUIをHotwire Nativeでは非表示にする' do
+    it '一覧の前後に「注目の歌」へのリンクを表示する' do
       get posts_path
 
-      assert_select '.toggle-button-group.web-only', count: 2
+      assert_select '.toggle-button-group a[href=?]', root_path, count: 2
     end
   end
 

@@ -19,14 +19,15 @@ describe Posts::PopularController do
       get posts_popular_index_path
 
       assert_response :success
+      assert_select '.vertical.tanka-index .bi-suit-heart-fill'
       assert_operator response.body.index(posts(:taro_first).tanka), :<,
                       response.body.index(posts(:hanako_first).tanka)
     end
 
-    it 'Web版の切り替えUIをHotwire Nativeでは非表示にする' do
+    it '一覧の前後に「新しい歌」へのリンクを表示する' do
       get posts_popular_index_path
 
-      assert_select '.toggle-button-group.web-only', count: 2
+      assert_select '.toggle-button-group a[href=?]', posts_path, count: 2
     end
   end
 end

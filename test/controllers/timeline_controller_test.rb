@@ -14,6 +14,7 @@ describe TimelineController do
       get timeline_index_path
 
       assert_response :success
+      assert_select '.vertical.tanka-index .bi-suit-heart-fill'
       rendered_posts = [posts(:hanako_first), posts(:taro_first), posts(:jiro_first)].map do |post|
         response.body.include?(post.tanka)
       end
