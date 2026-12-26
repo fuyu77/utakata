@@ -12,7 +12,7 @@ docker compose run --rm app bin/setup
 docker compose up
 ```
 
-## 確認用URL
+## 動作確認用URL
 
 ### アプリケーション
 
