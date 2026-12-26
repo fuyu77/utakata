@@ -43,8 +43,8 @@
       <script async src="https://www.googletagmanager.com/gtag/js?id=G-PB35HE8YLS" data-turbo-track="reload"></script>
     <% end %>
   </head>
-  <body class="<%= 'hotwire-native' if hotwire_native_app? %>">
-    <div class="ios-pwa-status-strip web-only" aria-hidden="true"></div>
+  <body>
+    <div class="ios-pwa-status-strip" aria-hidden="true"></div>
     <%= render 'layouts/toasts' %>
     <%= render 'layouts/navbar' %>
     <%= yield %>

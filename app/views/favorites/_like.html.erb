@@ -1,4 +1,4 @@
 <div id="<%= "like_#{dom_id(post)}" %>">
-  <% icon = size == 'reading' ? render('favorites/reading_heart', filled: false) : content_tag(:i, '', class: "#{size} bi bi-suit-heart bi-vertical") %>
+  <% icon = content_tag(:i, '', class: "#{size} bi bi-suit-heart bi-vertical") %>
   <%= link_to icon, favorites_path(post_id: post.id, size: size), aria: { label: 'いいね' }, data: { turbo_method: :post } %>
 </div>
