@@ -1,7 +1,6 @@
 const path = require('node:path');
 const { globSync } = require('node:fs');
 const webpack = require('webpack');
-const CompressionPlugin = require('compression-webpack-plugin');
 const { PurgeCSSPlugin } = require('purgecss-webpack-plugin');
 
 const PATHS = {
@@ -35,9 +34,6 @@ module.exports = {
         .filter((entry) => entry.isFile())
         .map((entry) => path.join(entry.parentPath, entry.name)),
       safelist: ['tate', 'user_avatar', 'modal-backdrop'],
-    }),
-    new CompressionPlugin({
-      test: /\.(js|css)$/i,
     }),
   ],
 };
