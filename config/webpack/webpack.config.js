@@ -1,8 +1,6 @@
 const path = require('node:path');
 const { globSync } = require('node:fs');
 const webpack = require('webpack');
-const MiniCssExtractPlugin = require('mini-css-extract-plugin');
-const RemoveEmptyScriptsPlugin = require('webpack-remove-empty-scripts');
 const CompressionPlugin = require('compression-webpack-plugin');
 const { PurgeCSSPlugin } = require('purgecss-webpack-plugin');
 
@@ -13,34 +11,25 @@ const PATHS = {
 module.exports = {
   mode: 'production',
   entry: {
-    application: ['./app/assets/javascripts/application.js'],
+    application: './app/assets/javascripts/application.js',
   },
   module: {
     rules: [
       {
-        test: /\.(js)$/,
+        test: /\.js$/,
         exclude: /node_modules/,
-        use: ['babel-loader'],
-      },
-      {
-        test: /\.css$/i,
-        use: [MiniCssExtractPlugin.loader, 'css-loader'],
+        use: 'babel-loader',
       },
     ],
   },
   output: {
-    filename: '[name].js',
     path: path.resolve(__dirname, '..', '..', 'app/assets/builds'),
   },
   performance: {
     maxEntrypointSize: 300000,
   },
   plugins: [
-    new webpack.optimize.LimitChunkCountPlugin({
-      maxChunks: 1,
-    }),
-    new RemoveEmptyScriptsPlugin(),
-    new MiniCssExtractPlugin(),
+    new webpack.optimize.LimitChunkCountPlugin({ maxChunks: 1 }),
     new PurgeCSSPlugin({
       paths: globSync('**/*', { cwd: PATHS.src, withFileTypes: true })
         .filter((entry) => entry.isFile())
@@ -51,7 +40,4 @@ module.exports = {
       test: /\.(js|css)$/i,
     }),
   ],
-  resolve: {
-    extensions: ['.js', '.jsx', '.css'],
-  },
 };
