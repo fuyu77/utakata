@@ -27,7 +27,7 @@ jobs:
         # change this to (see https://github.com/ruby/setup-ruby#versioning):
         uses: ruby/setup-ruby@v1
         with:
-          ruby-version: 4.0
+          ruby-version: "4.0.10"
       - name: Install dependencies
         run: bundle install
       - name: Run RuboCop
@@ -59,15 +59,15 @@ jobs:
 
     steps:
       - uses: actions/checkout@v7
-      - name: Use Node.js 24
+      - name: Use Node.js
         uses: actions/setup-node@v7
         with:
-          node-version: 24
+          node-version: 26
           cache: npm
       - name: Set up Ruby
         uses: ruby/setup-ruby@v1
         with:
-          ruby-version: 4.0
+          ruby-version: "4.0.10"
           bundler-cache: true
       - name: Install JavaScript dependencies
         run: npm ci
