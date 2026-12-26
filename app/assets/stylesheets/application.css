@@ -17,30 +17,70 @@ a:hover {
   color: var(--utakata-blue-hover);
 }
 
+/*! Bootstrap Icons (MIT) https://github.com/twbs/icons/blob/main/LICENSE */
+.bi::before {
+  content: "";
+  display: inline-block;
+  width: 1em;
+  height: 1em;
+  vertical-align: -0.125em;
+  background-color: currentColor;
+  -webkit-mask: var(--bi-icon) center / contain no-repeat;
+  mask: var(--bi-icon) center / contain no-repeat;
+}
+
+.bi-vertical::before {
+  vertical-align: baseline;
+}
+
+.bi-ban {
+  --bi-icon: url("bootstrap-icons/icons/ban.svg");
+}
+
 .bi-bell-fill {
+  --bi-icon: url("bootstrap-icons/icons/bell-fill.svg");
   font-size: 1.7rem;
   color: white;
 }
 
+.bi-box-arrow-up {
+  --bi-icon: url("bootstrap-icons/icons/box-arrow-up.svg");
+}
+
+.bi-check-lg {
+  --bi-icon: url("bootstrap-icons/icons/check-lg.svg");
+}
+
+.bi-pencil {
+  --bi-icon: url("bootstrap-icons/icons/pencil.svg");
+}
+
 .bi-person-fill {
+  --bi-icon: url("bootstrap-icons/icons/person-fill.svg");
   color: var(--utakata-blue);
 }
 
+.bi-plus-lg {
+  --bi-icon: url("bootstrap-icons/icons/plus-lg.svg");
+}
+
 .bi-suit-heart {
+  --bi-icon: url("bootstrap-icons/icons/suit-heart.svg");
   color: var(--utakata-red);
 }
 
 .bi-suit-heart-fill {
+  --bi-icon: url("bootstrap-icons/icons/suit-heart-fill.svg");
   color: var(--utakata-red);
 }
 
-.bi-twitter {
-  color: var(--utakata-blue);
+.bi-trash {
+  --bi-icon: url("bootstrap-icons/icons/trash.svg");
 }
 
-.bi-vertical::before {
-  /* biome-ignore lint/complexity/noImportantStyles: Bootstrapのスタイルを上書きするため */
-  vertical-align: baseline !important;
+.bi-twitter {
+  --bi-icon: url("bootstrap-icons/icons/twitter.svg");
+  color: var(--utakata-blue);
 }
 
 .border-primary {
