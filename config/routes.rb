@@ -9,36 +9,41 @@ Rails.application.routes.draw do
     sessions: 'users/sessions'
   }
 
-  resources :users, path: 'kajin', only: %i[index show] do
-    scope module: :users, as: :users do
-      resources :followees, only: %i[index]
-      resources :followers, only: %i[index]
-      collection do
-        resources :search, only: %i[index]
-      end
-    end
+  resource :about, only: :show
+  resources :blocks, only: :index
+  resource :donation, path: 'donations', only: :show
+  resource :export, only: :show
+  resources :favorites, only: :index
+  resources :notifications, only: :index
+
+  namespace :posts, path: 'tanka' do
+    resource :my_search, path: 'my-search', only: :show
+    resource :popular, only: :show
+    resource :search, only: :show
   end
   resources :posts, path: 'tanka' do
-    scope module: :posts, as: :posts do
-      resources :followers, only: %i[index]
-      collection do
-        resources :popular, only: %i[index]
-        resources :search, only: %i[index]
-        resources :my_search, only: %i[index], path: 'my-search'
-      end
+    scope module: :posts do
+      resource :favorite, only: %i[create destroy]
+      resources :followers, only: :index
     end
   end
+
+  resource :privacy, only: :show
   resource :profile, only: %i[edit update]
-  resources :blocks, param: :user_id, only: %i[index create destroy]
-  resources :relationships, param: :user_id, only: %i[create destroy]
-  resources :favorites, param: :post_id, only: %i[index create destroy]
-  resources :timeline, only: %i[index]
-  resources :notifications, only: %i[index]
-  resources :exports, only: %i[index]
-  resources :about, only: %i[index]
-  resources :terms, only: %i[index]
-  resources :privacy, only: %i[index]
-  resources :donations, only: %i[index]
-  get '/users', to: redirect('/users/edit')
-  root to: 'posts/popular#index'
+  resource :terms, only: :show
+  resource :timeline, only: :show
+
+  namespace :users, path: 'kajin' do
+    resource :search, only: :show
+  end
+  resources :users, path: 'kajin', only: %i[index show] do
+    scope module: :users do
+      resource :block, only: %i[create destroy]
+      resources :followees, only: :index
+      resources :followers, only: :index
+      resource :relationship, only: %i[create destroy]
+    end
+  end
+
+  root to: 'posts/populars#show'
 end

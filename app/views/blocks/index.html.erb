@@ -13,7 +13,7 @@
             <%= avatar_image_tag(user, :medium, class: 'rounded flex-shrink-0', alt: '') %>
             <span class="text-break"><%= user.name %></span>
           <% end %>
-          <%= render 'blocks/unblock', user: user %>
+          <%= render 'users/blocks/unblock', user: user %>
         </li>
       <% end %>
     </ul>

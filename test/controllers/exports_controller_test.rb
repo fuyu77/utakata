@@ -5,19 +5,19 @@ require 'test_helper'
 describe ExportsController do
   include Devise::Test::IntegrationHelpers
 
-  describe '#index' do
+  describe '#show' do
     it 'HTMLではCSVのダウンロード先を表示する' do
       sign_in users(:hanako)
 
-      get exports_path
+      get export_path
 
-      assert_select 'a[href=?]', exports_path(format: :csv)
+      assert_select 'a[href=?]', export_path(format: :csv)
     end
 
     it '自分の短歌だけを投稿日時の新しい順にCSVに出力する' do
       sign_in users(:hanako)
 
-      get exports_path(format: :csv)
+      get export_path(format: :csv)
 
       assert_response :success
       assert_equal 'text/csv', response.media_type
@@ -33,7 +33,7 @@ describe ExportsController do
       users(:hanako).block_user!(users(:taro))
       sign_in users(:hanako)
 
-      get exports_path(format: :csv)
+      get export_path(format: :csv)
 
       rows = CSV.parse(response.body.delete_prefix("\uFEFF"), headers: true)
 
@@ -41,7 +41,7 @@ describe ExportsController do
     end
 
     it '未ログインならログイン画面に移動する' do
-      get exports_path
+      get export_path
 
       assert_redirected_to new_user_session_path
     end

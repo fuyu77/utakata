@@ -10,7 +10,7 @@ describe Posts::FollowersController do
       post_record = posts(:hanako_first)
       users(:taro).follow(post_record)
 
-      get posts_post_followers_path(post_record)
+      get post_followers_path(post_record)
 
       assert_response :success
       assert_includes response.body, users(:taro).name
@@ -23,12 +23,12 @@ describe Posts::FollowersController do
       viewer.block_user!(users(:taro))
       sign_in viewer
 
-      get posts_post_followers_path(target)
+      get post_followers_path(target)
 
       assert_not_includes response.body, users(:taro).name
 
       viewer.unblock_user!(users(:taro))
-      get posts_post_followers_path(target)
+      get post_followers_path(target)
 
       assert_includes response.body, users(:taro).name
     end
@@ -39,7 +39,7 @@ describe Posts::FollowersController do
       users(:hanako).block_user!(users(:taro))
       sign_in users(:hanako)
 
-      get posts_post_followers_path(target)
+      get post_followers_path(target)
 
       assert_select "#favorites_count_post_#{target.id}", text: '0'
     end
@@ -48,7 +48,7 @@ describe Posts::FollowersController do
       users(:hanako).block_user!(users(:taro))
       sign_in users(:hanako)
 
-      get posts_post_followers_path(posts(:taro_first))
+      get post_followers_path(posts(:taro_first))
 
       assert_response :not_found
     end

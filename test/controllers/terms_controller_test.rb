@@ -3,7 +3,7 @@
 require 'test_helper'
 
 describe TermsController do
-  describe '#index' do
+  describe '#show' do
     it '利用規約を表示する' do
       get terms_path
 

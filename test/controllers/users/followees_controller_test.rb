@@ -10,7 +10,7 @@ describe Users::FolloweesController do
       user = users(:hanako)
       user.follow(users(:taro))
 
-      get users_user_followees_path(user)
+      get user_followees_path(user)
 
       assert_response :success
       assert_includes response.body, users(:taro).name
@@ -24,12 +24,12 @@ describe Users::FolloweesController do
       viewer.block_user!(users(:taro))
       sign_in viewer
 
-      get users_user_followees_path(target)
+      get user_followees_path(target)
 
       assert_not_includes response.body, users(:taro).name
 
       viewer.unblock_user!(users(:taro))
-      get users_user_followees_path(target)
+      get user_followees_path(target)
 
       assert_includes response.body, users(:taro).name
     end
@@ -38,7 +38,7 @@ describe Users::FolloweesController do
       users(:hanako).block_user!(users(:taro))
       sign_in users(:hanako)
 
-      get users_user_followees_path(users(:taro))
+      get user_followees_path(users(:taro))
 
       assert_response :not_found
     end

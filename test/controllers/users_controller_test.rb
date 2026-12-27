@@ -73,7 +73,7 @@ describe UsersController do
 
       get user_path(user)
 
-      assert_select 'form[action=?]', blocks_path(user_id: user.id), count: 0
+      assert_select 'form[action=?]', user_block_path(user), count: 0
     end
 
     it 'ログインすると他の歌人のページからその歌人をブロックできる' do
@@ -81,7 +81,7 @@ describe UsersController do
 
       get user_path(other)
 
-      assert_select 'form[action=?]', blocks_path(user_id: other.id)
+      assert_select 'form[action=?]', user_block_path(other)
     end
 
     it '他の歌人のページにはプロフィール編集と「ブロックした歌人」へのリンクを表示しない' do
@@ -97,7 +97,7 @@ describe UsersController do
       get user_path(other)
 
       assert_select 'a[href=?]', edit_profile_path, count: 0
-      assert_select 'form[action=?]', blocks_path(user_id: other.id), count: 0
+      assert_select 'form[action=?]', user_block_path(other), count: 0
     end
 
     it 'ブロック中も名前と自己紹介は読めるが短歌は読めない' do
@@ -117,9 +117,9 @@ describe UsersController do
 
       get user_path(other)
 
-      assert_select 'form[action=?]', block_path(other, from: 'profile')
-      assert_select 'form[action=?]', blocks_path(user_id: other.id), count: 0
-      assert_select 'a[href=?]', relationships_path(user_id: other.id), count: 0
+      assert_select 'form[action=?]', user_block_path(other, from: 'profile')
+      assert_select 'form[action=?]', user_block_path(other), count: 0
+      assert_select 'a[href=?]', user_relationship_path(other), count: 0
     end
 
     it 'ブロック中はフォロー関係へのリンクを表示しない' do
@@ -128,8 +128,8 @@ describe UsersController do
 
       get user_path(other)
 
-      assert_select 'a[href=?]', users_user_followees_path(other), count: 0
-      assert_select 'a[href=?]', users_user_followers_path(other), count: 0
+      assert_select 'a[href=?]', user_followees_path(other), count: 0
+      assert_select 'a[href=?]', user_followers_path(other), count: 0
     end
 
     it '他の歌人のフォロー数とフォロワー数には、自分がブロックした歌人を含めない' do
@@ -141,8 +141,8 @@ describe UsersController do
 
       get user_path(third)
 
-      assert_select 'a[href=?]', users_user_followees_path(third), text: /0/
-      assert_select 'a[href=?]', users_user_followers_path(third), text: /0/
+      assert_select 'a[href=?]', user_followees_path(third), text: /0/
+      assert_select 'a[href=?]', user_followers_path(third), text: /0/
     end
 
     it '他の歌人の短歌でも、自分がブロックした歌人からのいいねは数えない' do
@@ -164,8 +164,8 @@ describe UsersController do
 
       get user_path(user)
 
-      assert_select 'a[href=?]', users_user_followees_path(user), text: /1/
-      assert_select 'a[href=?]', users_user_followers_path(user), text: /1/
+      assert_select 'a[href=?]', user_followees_path(user), text: /1/
+      assert_select 'a[href=?]', user_followers_path(user), text: /1/
     end
 
     it '第三者には、ブロックした歌人からのいいねも合計に含めて表示する' do

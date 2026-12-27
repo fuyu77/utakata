@@ -1,9 +1,0 @@
-<%= turbo_stream.replace dom_id(@user, :follow), method: :morph do %>
-  <%= render 'relationships/follow', user: @user, following: false %>
-<% end %>
-<%= turbo_stream.replace "followers_count_#{dom_id(@user)}" do %>
-  <%= render 'relationships/followers_count', user: @user %>
-<% end %>
-<%= turbo_stream.replace 'toast' do %>
-  <%= render 'layouts/toasts' %>
-<% end %>

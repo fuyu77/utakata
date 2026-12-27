@@ -1,9 +1,9 @@
 # frozen_string_literal: true
 
 class ExportsController < ApplicationController
-  before_action :authenticate_user!, only: %i[index]
+  before_action :authenticate_user!
 
-  def index
+  def show
     return if request.format.to_s == 'text/html'
 
     posts = current_user.posts.includes(:followings).order(published_at: :desc)
