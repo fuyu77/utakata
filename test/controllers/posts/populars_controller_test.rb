@@ -2,15 +2,15 @@
 
 require 'test_helper'
 
-describe Posts::PopularController do
+describe Posts::PopularsController do
   include Devise::Test::IntegrationHelpers
 
-  describe '#index' do
+  describe '#show' do
     it '「注目の歌」では集計した順位どおりに短歌を表示する' do
       PopularPost.create!(post: posts(:taro_first), position: 1)
       PopularPost.create!(post: posts(:hanako_first), position: 2)
 
-      get posts_popular_index_path
+      get posts_popular_path
 
       assert_response :success
       assert_operator response.body.index(posts(:taro_first).tanka), :<,

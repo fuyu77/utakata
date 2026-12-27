@@ -1,9 +1,9 @@
 # frozen_string_literal: true
 
-class Posts::SearchController < ApplicationController
+class Posts::SearchesController < ApplicationController
   before_action :authenticate_user!
 
-  def index
+  def show
     redirect_to users_path if params[:keyword].blank?
 
     @keyword = params[:keyword]

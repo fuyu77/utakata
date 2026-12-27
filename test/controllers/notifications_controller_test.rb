@@ -24,7 +24,7 @@ describe NotificationsController do
       get notifications_path
 
       assert_select 'a[href=?]', user_path(users(:taro)), text: users(:taro).name
-      assert_select 'a[href=?]', posts_post_followers_path(target), text: '春の駅改札…'
+      assert_select 'a[href=?]', post_followers_path(target), text: '春の駅改札…'
     end
 
     it '通知を開くと自分宛てのフォローといいねがどちらも既読になる' do

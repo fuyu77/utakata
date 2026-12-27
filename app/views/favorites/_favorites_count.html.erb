@@ -3,6 +3,6 @@
   <% if size == 'sm' %>
     <%= count %>
   <% else %>
-    <%= link_to count, posts_post_followers_path(post), class: 'favorites-count-link' %>
+    <%= link_to count, post_followers_path(post), class: 'favorites-count-link' %>
   <% end %>
 </div>

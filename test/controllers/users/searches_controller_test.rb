@@ -2,14 +2,14 @@
 
 require 'test_helper'
 
-describe Users::SearchController do
+describe Users::SearchesController do
   include Devise::Test::IntegrationHelpers
 
-  describe '#index' do
+  describe '#show' do
     it '名前にキーワードを含む歌人だけを表示する' do
       sign_in users(:hanako)
 
-      get users_search_index_path(keyword: '太郎')
+      get users_search_path(keyword: '太郎')
 
       assert_response :success
       assert_includes response.body, users(:taro).name
@@ -17,7 +17,7 @@ describe Users::SearchController do
     end
 
     it '未ログインならログイン画面に移動する' do
-      get users_search_index_path(keyword: '太郎')
+      get users_search_path(keyword: '太郎')
 
       assert_redirected_to new_user_session_path
     end
@@ -26,7 +26,7 @@ describe Users::SearchController do
       users(:hanako).block_user!(users(:taro))
       sign_in users(:hanako)
 
-      get users_search_index_path(keyword: '太')
+      get users_search_path(keyword: '太')
 
       assert_select 'a[href=?]', user_path(users(:taro)), text: users(:taro).name
       assert_not_includes response.body, posts(:taro_first).tanka

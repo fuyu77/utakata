@@ -2,10 +2,10 @@
 
 require 'test_helper'
 
-describe AboutController do
-  describe '#index' do
+describe AboutsController do
+  describe '#show' do
     it 'サイトのご案内を表示する' do
-      get about_index_path
+      get about_path
 
       assert_response :success
     end

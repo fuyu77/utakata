@@ -27,7 +27,7 @@
           <%= link_to avatar_image_tag(notification.follower, :small, class: 'rounded align-baseline'), user_path(notification.follower) %>
         </div>
         <div>
-          <%= link_to notification.follower.name, user_path(notification.follower) %>さんがいいねしました「<%= link_to "#{notification.followable.tanka_text.slice(0, 5)}…", posts_post_followers_path(notification.followable) %>」
+          <%= link_to notification.follower.name, user_path(notification.follower) %>さんがいいねしました「<%= link_to "#{notification.followable.tanka_text.slice(0, 5)}…", post_followers_path(notification.followable) %>」
         </div>
         <div>
           <%= notification.created_at.strftime('%Y.%-m.%-d') %>

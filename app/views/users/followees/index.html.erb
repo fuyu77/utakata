@@ -5,7 +5,7 @@
     <div class="toggle-button-group rounded mb-4">
       <button class="toggle-button selected">フォロー</button>
       <button class="toggle-button">
-        <%= link_to 'フォロワー', users_user_followers_path(@user), class: 'text-secondary' %>
+        <%= link_to 'フォロワー', user_followers_path(@user), class: 'text-secondary' %>
       </button>
       <button class="toggle-button">
         <%= link_to '戻る', user_path(@user), class: 'text-secondary' %>
@@ -18,7 +18,7 @@
     <div class="toggle-button-group rounded mb-4">
       <button class="toggle-button selected">フォロー</button>
       <button class="toggle-button">
-        <%= link_to 'フォロワー', users_user_followers_path(@user), class: 'text-secondary' %>
+        <%= link_to 'フォロワー', user_followers_path(@user), class: 'text-secondary' %>
       </button>
       <button class="toggle-button">
         <%= link_to '戻る', user_path(@user), class: 'text-secondary' %>

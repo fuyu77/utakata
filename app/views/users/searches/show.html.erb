@@ -4,10 +4,10 @@
   <div class="d-flex align-items-start mx-4">
     <div class="toggle-button-group rounded mb-4">
       <button class="toggle-button">
-        <%= link_to '短歌', posts_search_index_path(keyword: @keyword), class: 'text-secondary' %>
+        <%= link_to '短歌', posts_search_path(keyword: @keyword), class: 'text-secondary' %>
       </button>
       <button class="toggle-button">
-        <%= link_to '自分の短歌', posts_my_search_index_path(keyword: @keyword), class: 'text-secondary' %>
+        <%= link_to '自分の短歌', posts_my_search_path(keyword: @keyword), class: 'text-secondary' %>
       </button>
       <button class="toggle-button selected">歌人</button>
     </div>
@@ -17,10 +17,10 @@
   <div class="d-flex align-items-start mx-4">
     <div class="toggle-button-group rounded mb-4">
       <button class="toggle-button">
-        <%= link_to '短歌', posts_search_index_path(keyword: @keyword), class: 'text-secondary' %>
+        <%= link_to '短歌', posts_search_path(keyword: @keyword), class: 'text-secondary' %>
       </button>
       <button class="toggle-button">
-        <%= link_to '自分の短歌', posts_my_search_index_path(keyword: @keyword), class: 'text-secondary' %>
+        <%= link_to '自分の短歌', posts_my_search_path(keyword: @keyword), class: 'text-secondary' %>
       </button>
       <button class="toggle-button selected">歌人</button>
     </div>

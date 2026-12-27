@@ -41,10 +41,10 @@
         <div>フォロー<span><%= user.following_by_type_count('User', excluding: blocked_ids_for_counts) %></span></div>
         <div>フォロワー<span><%= user.followers_count(excluding: blocked_ids_for_counts) %></span></div>
       <% else %>
-        <%= link_to users_user_followees_path(user) do %>
+        <%= link_to user_followees_path(user) do %>
           フォロー<span><%= user.following_by_type_count('User', excluding: blocked_ids_for_counts) %></span>
         <% end %>
-        <%= link_to users_user_followers_path(user) do %>
+        <%= link_to user_followers_path(user) do %>
           フォロワー<%= render 'relationships/followers_count', user: user %>
         <% end %>
       <% end %>

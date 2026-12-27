@@ -1,9 +1,9 @@
 # frozen_string_literal: true
 
-class Posts::MySearchController < ApplicationController
+class Posts::MySearchesController < ApplicationController
   before_action :authenticate_user!
 
-  def index
+  def show
     @keyword = params[:keyword]
     @posts = current_user.posts
                          .includes(:followings)
