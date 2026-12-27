@@ -19,11 +19,6 @@ module.exports = {
         include: path.dirname(require.resolve('bootstrap-icons/package.json')),
         type: 'asset/inline',
       },
-      {
-        test: /\.js$/,
-        exclude: /node_modules/,
-        use: 'babel-loader',
-      },
     ],
   },
   output: {
