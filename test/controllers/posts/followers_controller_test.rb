@@ -6,7 +6,7 @@ describe Posts::FollowersController do
   include Devise::Test::IntegrationHelpers
 
   describe '#index' do
-    it '投稿をいいねしたユーザーを表示する' do
+    it '短歌にいいねした歌人を表示する' do
       post_record = posts(:hanako_first)
       users(:taro).follow(post_record)
 
@@ -16,7 +16,7 @@ describe Posts::FollowersController do
       assert_includes response.body, users(:taro).name
     end
 
-    it '第三者の短歌にいいねした歌人からブロック中の相手を除き、解除後は再表示する' do
+    it 'ブロックした歌人は「いいねした人」に表示せず、解除すると再び表示する' do
       viewer = users(:hanako)
       target = posts(:jiro_first)
       users(:taro).follow(target)
@@ -26,12 +26,22 @@ describe Posts::FollowersController do
       get posts_post_followers_path(target)
 
       assert_not_includes response.body, users(:taro).name
-      assert_select "#favorites_count_post_#{target.id}", text: '0'
 
       viewer.unblock_user!(users(:taro))
       get posts_post_followers_path(target)
 
       assert_includes response.body, users(:taro).name
+    end
+
+    it '「いいねした人」に表示するいいね数からブロックした歌人の分を除く' do
+      target = posts(:jiro_first)
+      users(:taro).follow(target)
+      users(:hanako).block_user!(users(:taro))
+      sign_in users(:hanako)
+
+      get posts_post_followers_path(target)
+
+      assert_select "#favorites_count_post_#{target.id}", text: '0'
     end
 
     it 'ブロックした歌人の短歌にいいねした人の一覧を直接開くと404を返す' do

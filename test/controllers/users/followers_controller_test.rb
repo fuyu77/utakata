@@ -6,7 +6,7 @@ describe Users::FollowersController do
   include Devise::Test::IntegrationHelpers
 
   describe '#index' do
-    it 'フォロワーを表示する' do
+    it 'その歌人をフォローしている歌人だけを表示する' do
       user = users(:hanako)
       users(:taro).follow(user)
 
@@ -17,7 +17,7 @@ describe Users::FollowersController do
       assert_not_includes response.body, users(:jiro).name
     end
 
-    it '第三者のフォロワーからブロック中の相手を除き、解除後は再表示する' do
+    it '自分がブロックした歌人は他の歌人のフォロワー一覧でも解除するまで表示しない' do
       viewer = users(:hanako)
       target = users(:jiro)
       users(:taro).follow(target)

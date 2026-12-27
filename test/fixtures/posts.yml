@@ -1,19 +1,19 @@
 hanako_first:
   user: hanako
-  tanka: 春の歌です
-  published_at: <%= Time.current %>
+  tanka: 春の駅改札越しに手を振れば母の手袋だけがまぶしい
+  published_at: <%= Time.zone.local(2025, 3, 16, 8, 12) %>
 
 hanako_second:
   user: hanako
-  tanka: 夏の歌です
-  published_at: <%= Time.current %>
+  tanka: 夏の夜の冷蔵庫から桃を出すふたりで暮らす最後の夜に
+  published_at: <%= Time.zone.local(2025, 7, 29, 22, 45) %>
 
 taro_first:
   user: taro
-  tanka: 秋の歌です
-  published_at: <%= Time.current %>
+  tanka: 秋の駅読みかけの本閉じるたび栞の位置が海に近づく
+  published_at: <%= Time.zone.local(2025, 10, 5, 15, 6) %>
 
 jiro_first:
   user: jiro
-  tanka: 冬の歌です
-  published_at: <%= Time.current %>
+  tanka: 冬の朝まだ誰も来ぬ校庭に大きな丸を描いて帰る
+  published_at: <%= Time.zone.local(2025, 12, 19, 7, 23) %>

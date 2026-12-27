@@ -6,7 +6,7 @@ describe Users::RegistrationsController do
   include Devise::Test::IntegrationHelpers
 
   describe '#create' do
-    it 'ユーザーを登録する' do
+    it 'アカウントを登録するとメールアドレスの確認待ちになり、トップページに戻る' do
       previous_options = ActionMailer::Base.default_url_options
       ActionMailer::Base.default_url_options = { host: 'example.com' }
 
@@ -14,7 +14,7 @@ describe Users::RegistrationsController do
         assert_difference 'User.count', 1 do
           post user_registration_path, params: {
             user: {
-              name: '新規ユーザー',
+              name: '朝倉すみれ',
               email: 'new-user@example.com',
               password: 'password',
               password_confirmation: 'password'
@@ -31,7 +31,7 @@ describe Users::RegistrationsController do
   end
 
   describe '#edit' do
-    it '本人のメールアドレスとパスワードの変更、退会の操作を提供する' do
+    it '設定画面にはメールアドレスとパスワードの入力欄、退会用のリンクを表示する' do
       sign_in users(:hanako)
       get edit_user_registration_path
 
@@ -40,11 +40,17 @@ describe Users::RegistrationsController do
       assert_select 'a[href=?][data-turbo-method="delete"]', user_registration_path
     end
 
-    it 'プロフィールの入力欄とブロック一覧へのリンクは表示しない' do
+    it '設定画面にはプロフィールの入力欄を表示しない' do
       sign_in users(:hanako)
       get edit_user_registration_path
 
       assert_select '#user_avatar, #user_name, #user_profile, #user_twitter_id', count: 0
+    end
+
+    it '設定画面には「ブロックした歌人」へのリンクを表示しない' do
+      sign_in users(:hanako)
+      get edit_user_registration_path
+
       assert_select 'a[href=?]', blocks_path, count: 0
     end
   end
@@ -61,7 +67,7 @@ describe Users::RegistrationsController do
       assert user.reload.valid_password?('changed-password')
     end
 
-    it '更新に失敗した場合はバリデーションエラーをトーストで表示する' do
+    it 'パスワードが短すぎるとエラーを表示する' do
       user = users(:hanako)
       sign_in user
 
@@ -76,7 +82,7 @@ describe Users::RegistrationsController do
   end
 
   describe '#destroy' do
-    it 'ユーザーを削除してトップページへ遷移する' do
+    it '退会するとアカウントを削除してトップページに戻る' do
       user = users(:hanako)
       sign_in user
 

@@ -6,7 +6,7 @@ describe Posts::SearchController do
   include Devise::Test::IntegrationHelpers
 
   describe '#index' do
-    it '投稿をキーワードで検索する' do
+    it '本文にキーワードを含む短歌だけを表示する' do
       sign_in users(:hanako)
 
       get posts_search_index_path(keyword: '秋')
@@ -16,7 +16,7 @@ describe Posts::SearchController do
       assert_not_includes response.body, posts(:hanako_first).tanka
     end
 
-    it 'キーワードが空の場合はユーザー一覧へ遷移する' do
+    it 'キーワードが空なら歌人一覧に移動する' do
       sign_in users(:hanako)
 
       get posts_search_index_path(keyword: '')
@@ -29,14 +29,14 @@ describe Posts::SearchController do
       viewer.block_user!(users(:taro))
       sign_in viewer
 
-      get posts_search_index_path(keyword: '歌')
+      get posts_search_index_path(keyword: '駅')
 
       assert_includes response.body, posts(:hanako_first).tanka
       assert_not_includes response.body, posts(:taro_first).tanka
     end
 
     it '未ログインならログイン画面に移動する' do
-      get posts_search_index_path(keyword: '歌')
+      get posts_search_index_path(keyword: '駅')
 
       assert_redirected_to new_user_session_path
     end

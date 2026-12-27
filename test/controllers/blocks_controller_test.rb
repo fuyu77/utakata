@@ -17,7 +17,7 @@ describe BlocksController do
 
       get blocks_path
 
-      assert_select 'a[href=?]', user_path(other), text: /佐藤太郎/
+      assert_select 'a[href=?]', user_path(other), text: other.name
       assert_select 'form[action=?]', block_path(other)
       assert_select 'form[action=?]', block_path(users(:jiro)), count: 0
     end
@@ -30,7 +30,7 @@ describe BlocksController do
   end
 
   describe '#create' do
-    it 'ブロック後は歌人ページを移動せずに短歌を隠し、解除ボタンを表示する' do
+    it '歌人ページでブロックすると、その場で短歌が消えて解除ボタンが表示される' do
       sign_in user
       post blocks_path(user_id: other.id), as: :turbo_stream
 
@@ -40,18 +40,25 @@ describe BlocksController do
       assert_not_includes response.body, posts(:taro_first).tanka
     end
 
-    it 'ブロック時に確認画面を取り除き、未読件数と完了メッセージを更新する' do
-      other.follow(user)
-      users(:jiro).follow(user)
+    it 'ブロックすると確認画面を閉じて完了メッセージを表示する' do
       sign_in user
       post blocks_path(user_id: other.id), as: :turbo_stream
 
       assert_select 'turbo-stream[action="remove"][target="block-confirmation"]'
-      assert_select 'turbo-stream[action="update"][target="notifications-count"] template', text: '1'
       assert_select 'turbo-stream[target="toast"] [role="alert"]'
     end
 
-    it 'HTMLでもブロックした歌人のページに戻る' do
+    it 'ブロックした歌人からの通知を未読件数から差し引く' do
+      other.follow(user)
+      users(:jiro).follow(user)
+      sign_in user
+
+      post blocks_path(user_id: other.id), as: :turbo_stream
+
+      assert_select 'turbo-stream[action="update"][target="notifications-count"] template', text: '1'
+    end
+
+    it 'HTMLでブロックしたときは歌人ページに戻って完了を知らせる' do
       sign_in user
       post blocks_path(user_id: other.id)
 
@@ -67,7 +74,7 @@ describe BlocksController do
   end
 
   describe '#destroy' do
-    it '一覧からは本人のブロックだけを解除して一覧へ戻る' do
+    it '一覧から解除しても他の歌人が設定したブロックは残る' do
       user.block_user!(other)
       users(:jiro).block_user!(other)
       sign_in user

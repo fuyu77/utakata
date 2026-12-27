@@ -61,7 +61,7 @@ describe User do
       assert_predicate user, :valid?
     end
 
-    it '英数字とアンダースコアを含む15文字の値は有効' do
+    it '英数字とアンダースコアを含む15文字のXアカウントを登録できる' do
       user.twitter_id = 'utakata_tanka77'
 
       assert_predicate user, :valid?
@@ -102,7 +102,7 @@ describe User do
       assert user.errors.of_kind?(:twitter_id, :invalid)
     end
 
-    it '16文字の値を登録できない' do
+    it '16文字のXアカウントは登録できない' do
       user.twitter_id = 'utakata_tanka777'
 
       assert_not user.valid?
@@ -126,15 +126,19 @@ describe User do
   end
 
   describe '#block_user!' do
-    it '未フォローでもブロックでき、同じ相手への重複操作は無視する' do
+    it 'フォローしていない歌人をブロックしてもフォロー関係は生まれない' do
+      user.block_user!(other)
+
+      assert_equal [other.id], user.blocks.pluck(:blocked_user_id)
+      assert_empty Follow.all
+    end
+
+    it '同じ歌人を再びブロックしてもブロックは重複しない' do
       user.block_user!(other)
 
       assert_no_difference 'Block.count' do
         user.block_user!(other)
       end
-
-      assert_equal [other.id], user.blocks.pluck(:blocked_user_id)
-      assert_empty Follow.all
     end
 
     it '自分自身のブロックはDBのCHECK制約で拒否する' do
@@ -167,7 +171,7 @@ describe User do
       assert_equal [follow, like], Follow.order(:id).to_a
     end
 
-    it '一方のブロック解除で逆方向のブロックは解除されない' do
+    it 'お互いをブロックしているとき、自分が解除しても相手のブロックは残る' do
       user.block_user!(other)
       other.block_user!(user)
       user.unblock_user!(other)
@@ -187,11 +191,9 @@ describe User do
   end
 
   describe '#destroy!' do
-    it '退会者が行ったフォローといいね、受けたフォローと投稿へのいいねだけを削除する' do
+    it '退会すると自分のフォローとフォロワーが消え、他の歌人同士のフォローは残る' do
       user.follow(other)
       other.follow(user)
-      user.follow(posts(:taro_first))
-      other.follow(posts(:hanako_first))
       unrelated = users(:jiro).follow(other)
 
       user.destroy!
@@ -199,7 +201,17 @@ describe User do
       assert_equal [unrelated], Follow.all.to_a
     end
 
-    it '退会すると両方向のブロックが消える' do
+    it '退会すると自分が付けたいいねと自分の短歌に付いたいいねが消える' do
+      user.follow(posts(:taro_first))
+      other.follow(posts(:hanako_first))
+      unrelated = users(:jiro).follow(posts(:taro_first))
+
+      user.destroy!
+
+      assert_equal [unrelated], Follow.all.to_a
+    end
+
+    it '退会すると自分から相手へのブロックも、相手から自分へのブロックも消える' do
       user.block_user!(other)
       other.block_user!(user)
       user.destroy!
@@ -209,16 +221,18 @@ describe User do
   end
 
   describe '#update_without_current_password' do
-    it '現在のパスワードなしでユーザー情報を更新する' do
-      params = { name: '更新後の名前', current_password: '誤ったパスワード' }
+    it '現在のパスワードが間違っていても歌人名を変更できる' do
+      params = { name: 'みずの花子', current_password: '誤ったパスワード' }
 
       assert user.update_without_current_password(params)
-      assert_equal '更新後の名前', user.reload.name
+      assert_equal 'みずの花子', user.reload.name
     end
 
-    it '更新が無効ならfalseを返して変更を保存しない' do
+    it '歌人名を空にすると更新に失敗し、元の名前が残る' do
+      original_name = user.name
+
       assert_not user.update_without_current_password({ name: '' })
-      assert_equal '山田花子', user.reload.name
+      assert_equal original_name, user.reload.name
     end
   end
 

@@ -11,7 +11,7 @@ describe FavoritesController do
   end
 
   describe '#index' do
-    it 'いいねした投稿を表示する' do
+    it '「いいねした歌」に自分がいいねした短歌を表示する' do
       sign_in @user
       @user.follow(@post)
 
@@ -43,7 +43,7 @@ describe FavoritesController do
   end
 
   describe '#create' do
-    it 'いいねして更新後の件数を返す' do
+    it '短歌にいいねすると、いいね数が1件増える' do
       sign_in @user
       assert_difference 'Follow.count', 1 do
         post favorites_path, params: { post_id: @post.id }, as: :turbo_stream
@@ -55,7 +55,7 @@ describe FavoritesController do
                     "favorites_count_post_#{@post.id}", text: '1'
     end
 
-    it 'いいね済みの投稿には重複していいねしない' do
+    it '同じ短歌にもう一度いいねしても、いいね数は増えない' do
       sign_in @user
       @user.follow(@post)
 
@@ -66,7 +66,7 @@ describe FavoritesController do
       assert_response :success
     end
 
-    it 'ブロックした歌人のいいねを除いた件数を返す' do
+    it 'いいねを追加した後も、ブロックした歌人の分はいいね数に含めない' do
       sign_in @user
       users(:jiro).follow(@post)
       @user.block_user!(users(:jiro))
@@ -76,7 +76,7 @@ describe FavoritesController do
       assert_select "#favorites_count_post_#{@post.id}", text: '1'
     end
 
-    it 'ブロック中の相手へのいいねは404を返し、記録を変えない' do
+    it 'ブロックした歌人の短歌にいいねしようとすると404を返し、いいねを追加しない' do
       sign_in @user
       @user.block_user!(users(:taro))
 
@@ -86,7 +86,7 @@ describe FavoritesController do
       assert_response :not_found
     end
 
-    it 'ブロックされた側からはいいねできる' do
+    it '自分をブロックした歌人の短歌にはいいねできる' do
       sign_in @user
       users(:taro).block_user!(@user)
 
@@ -105,7 +105,7 @@ describe FavoritesController do
   end
 
   describe '#destroy' do
-    it 'いいねを外して更新後の件数を返す' do
+    it 'いいねを取り消すと、いいね数が1件減る' do
       sign_in @user
       @user.follow(@post)
 
@@ -119,7 +119,7 @@ describe FavoritesController do
                     "favorites_count_post_#{@post.id}", text: '0'
     end
 
-    it 'ブロック中の相手へのいいね解除は404を返し、記録を変えない' do
+    it 'ブロックした歌人の短歌へのいいねを取り消そうとすると404を返し、いいねを残す' do
       sign_in @user
       @user.follow(@post)
       @user.block_user!(users(:taro))
@@ -130,7 +130,7 @@ describe FavoritesController do
       assert_response :not_found
     end
 
-    it '未ログインならいいねを解除せずログイン画面に移動する' do
+    it '未ログインならいいねを取り消さずログイン画面に移動する' do
       @user.follow(@post)
 
       delete favorite_path(@post), as: :turbo_stream

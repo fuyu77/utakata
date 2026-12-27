@@ -16,6 +16,8 @@ function createCanvasContext() {
 }
 
 describe('TankaImageController', () => {
+  const tanka = '春の駅改札越しに手を振れば母の手袋だけがまぶしい';
+  const url = 'https://utakatanka.jp/tanka/123';
   let application;
   let canvas;
   let context;
@@ -57,9 +59,10 @@ describe('TankaImageController', () => {
       <div
         id="tanka-image"
         data-controller="tanka-image"
-        data-tanka-image-author-name-value="詠み人"
-        data-tanka-image-tanka-text-value="春の歌"
-        data-tanka-image-url-value="https://example.com/posts/1"
+        data-tanka-image-author-name-value="水野花子"
+        data-tanka-image-tanka-value="${tanka}"
+        data-tanka-image-tanka-text-value="${tanka}"
+        data-tanka-image-url-value="${url}"
       >
         <input data-tanka-image-target="backgroundColor" value="#ffffff">
         <input data-tanka-image-target="textColor" value="#20242a">
@@ -71,13 +74,6 @@ describe('TankaImageController', () => {
         <canvas data-tanka-image-target="canvas" width="1080" height="1440"></canvas>
       </div>
     `;
-    document
-      .querySelector('#tanka-image')
-      .setAttribute(
-        'data-tanka-image-tanka-value',
-        '春A\n<ruby>霞<rt>かすみ</rt></ruby><span class="tate">12</span>',
-      );
-
     ({ application, controller } = await startStimulus(
       'tanka-image',
       TankaImageController,
@@ -96,14 +92,14 @@ describe('TankaImageController', () => {
   }
 
   describe('connect', () => {
-    it('接続時に背景・短歌・作者を描画する', () => {
+    it('初期表示では背景の上に短歌と歌人名を描く', () => {
       expect(context.fillRect).toHaveBeenCalledWith(
         0,
         0,
         canvas.width,
         canvas.height,
       );
-      expect(drawnText()).toBe('春A霞かすみ12詠み人');
+      expect(drawnText()).toBe(`${tanka}水野花子`);
     });
   });
 
@@ -137,14 +133,28 @@ describe('TankaImageController', () => {
   });
 
   describe('render', () => {
-    it('変更後の本文を使い、作者名の表示をオフにしたら本文だけを描く', () => {
+    it('ルビは読みも含めて描き、改行と縦中横のタグは文字として描かない', () => {
       context.fillText.mockClear();
-      controller.tankaValue = '夏の歌';
+      controller.tankaValue =
+        '<span class="tate">12</span>時のチャイムが鳴れば\n<ruby>屋上<rt>おくじょう</rt></ruby>に海を見に行く昼休みです';
       controller.authorTarget.checked = false;
 
       controller.render();
 
-      expect(drawnText()).toBe('夏の歌');
+      expect(drawnText()).toBe(
+        '12時のチャイムが鳴れば屋上おくじょうに海を見に行く昼休みです',
+      );
+    });
+
+    it('「作者名を表示」をオフにして再描画すると変更後の本文だけが残る', () => {
+      context.fillText.mockClear();
+      const revised = '夏の夜の冷蔵庫から桃を出すふたりで暮らす最後の夜に';
+      controller.tankaValue = revised;
+      controller.authorTarget.checked = false;
+
+      controller.render();
+
+      expect(drawnText()).toBe(revised);
     });
   });
 
@@ -348,7 +358,7 @@ describe('TankaImageController', () => {
   });
 
   describe('drawMeta', () => {
-    it('作者表示がオンのときだけ作者名を描く', () => {
+    it('「作者名を表示」がオンのときだけ歌人名を描く', () => {
       context.fillText.mockClear();
       controller.authorTarget.checked = false;
       controller.drawMeta(context, { bottomY: 900 });
@@ -356,7 +366,7 @@ describe('TankaImageController', () => {
 
       controller.authorTarget.checked = true;
       controller.drawMeta(context, { bottomY: 900 });
-      expect(drawnText()).toBe('詠み人');
+      expect(drawnText()).toBe('水野花子');
     });
   });
 
@@ -391,13 +401,13 @@ describe('TankaImageController', () => {
       expect(navigator.share).toHaveBeenCalledWith({
         files: [
           expect.objectContaining({
-            name: '春の歌.png',
+            name: `${tanka}.png`,
             type: 'image/png',
           }),
         ],
-        title: '春の歌',
-        text: '春の歌\n\nhttps://example.com/posts/1',
-        url: 'https://example.com/posts/1',
+        title: tanka,
+        text: `${tanka}\n\n${url}`,
+        url,
       });
       expect(navigator.share.mock.calls[0][0].files[0]).toBeInstanceOf(File);
       expect(click).not.toHaveBeenCalled();
@@ -409,7 +419,7 @@ describe('TankaImageController', () => {
       await controller.download();
 
       expect(navigator.share).not.toHaveBeenCalled();
-      expect(click.mock.instances[0].download).toBe('春の歌.png');
+      expect(click.mock.instances[0].download).toBe(`${tanka}.png`);
     });
 
     it('共有に失敗したら画像をダウンロードする', async () => {
@@ -420,10 +430,10 @@ describe('TankaImageController', () => {
       await controller.download();
 
       expect(navigator.share).toHaveBeenCalledOnce();
-      expect(click.mock.instances[0].download).toBe('春の歌.png');
+      expect(click.mock.instances[0].download).toBe(`${tanka}.png`);
     });
 
-    it('ユーザーが共有を中止した場合はダウンロードしない', async () => {
+    it('共有をキャンセルしたときは画像をダウンロードしない', async () => {
       navigator.canShare.mockReturnValue(true);
       window.matchMedia.mockReturnValue({ matches: true });
       navigator.share.mockRejectedValue(new DOMException('', 'AbortError'));

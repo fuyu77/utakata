@@ -8,7 +8,7 @@ describe ProfilesController do
   let(:user) { users(:hanako) }
 
   describe '#edit' do
-    it 'アイコン選択時に送信処理を呼ぶ設定をフォームに付ける' do
+    it 'アイコンを選ぶとプロフィールを自動送信するようフォームを設定する' do
       sign_in user
       get edit_profile_path
 
@@ -26,23 +26,34 @@ describe ProfilesController do
   end
 
   describe '#update' do
-    it '現在のパスワードなしでプロフィールを変更し、マイページに戻る' do
+    it 'パスワードを入力せずに名前・自己紹介・Xアカウントを変更してマイページに戻る' do
       sign_in user
-      patch profile_path, params: { user: { name: '花子', profile: '春の歌', twitter_id: '@hanako' } }, as: :turbo_stream
+      profile = { name: 'みずの花子', profile: '旅先で出会った風景を詠みます。', twitter_id: '@hanako' }
+
+      patch profile_path, params: { user: profile }, as: :turbo_stream
 
       assert_redirected_to user_path(user), status: :see_other
-      assert_equal %w[花子 春の歌 hanako], user.reload.attributes.values_at('name', 'profile', 'twitter_id')
+      assert_equal %w[みずの花子 旅先で出会った風景を詠みます。 hanako], user.reload.attributes.values_at('name', 'profile', 'twitter_id')
     end
 
-    it 'プロフィールの更新ではメールや他人の情報を変更できない' do
+    it 'プロフィール編集ではメールアドレスを変更できない' do
+      sign_in user
+      original_email = user.email
+
+      patch profile_path, params: { user: { name: 'みずの花子', email: 'changed@example.com' } }
+
+      assert_equal 'みずの花子', user.reload.name
+      assert_equal original_email, user.email
+    end
+
+    it '他の歌人のIDを指定しても自分のプロフィールだけが変わる' do
       sign_in user
       other = users(:taro)
       original_name = other.name
-      original_email = user.email
-      patch profile_path, params: { user: { id: other.id, name: '本人', email: 'changed@example.com' } }
 
-      assert_equal '本人', user.reload.name
-      assert_equal original_email, user.email
+      patch profile_path, params: { user: { id: other.id, name: 'みずの花子' } }
+
+      assert_equal 'みずの花子', user.reload.name
       assert_equal original_name, other.reload.name
     end
 
@@ -54,12 +65,12 @@ describe ProfilesController do
       assert_select 'turbo-stream[action="replace"][target="toast"] [role="alert"]', text: /Xアカウント/
     end
 
-    it 'HTMLの更新エラー時も入力内容を保持して編集画面を表示する' do
+    it '名前が空でも編集画面に入力中の自己紹介を残す' do
       sign_in user
-      patch profile_path, params: { user: { name: '', profile: '書きかけの自己紹介' } }
+      patch profile_path, params: { user: { name: '', profile: '散歩しながら短歌を詠んでいます。' } }
 
       assert_response :unprocessable_content
-      assert_select 'textarea#user_profile', text: '書きかけの自己紹介'
+      assert_select 'textarea#user_profile', text: '散歩しながら短歌を詠んでいます。'
     end
 
     it '未ログインならログイン画面に移動する' do

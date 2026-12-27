@@ -11,7 +11,7 @@ describe RelationshipsController do
   end
 
   describe '#create' do
-    it 'フォロー後にトーストと解除用ボタンを返す' do
+    it 'フォローすると完了を知らせ、ボタンからフォローを解除できるようにする' do
       sign_in @user
       assert_difference 'Follow.count', 1 do
         post relationships_path, params: { user_id: @followee.id }, as: :turbo_stream
@@ -23,7 +23,7 @@ describe RelationshipsController do
       assert @user.following?(@followee)
     end
 
-    it 'フォロー済みのユーザーを重複してフォローしない' do
+    it '同じ歌人をもう一度フォローしてもフォロー数は増えない' do
       sign_in @user
       @user.follow(@followee)
 
@@ -34,7 +34,7 @@ describe RelationshipsController do
       assert_response :success
     end
 
-    it 'ブロックされた側からはフォローできる' do
+    it '自分をブロックした歌人はフォローできる' do
       sign_in @user
       @followee.block_user!(@user)
 
@@ -44,7 +44,7 @@ describe RelationshipsController do
       assert @user.following?(@followee)
     end
 
-    it 'ブロックした歌人を除いたフォロワー数を返す' do
+    it 'フォロー後に表示するフォロワー数に自分がブロックした歌人を含めない' do
       sign_in @user
       users(:jiro).follow(@followee)
       @user.block_user!(users(:jiro))
@@ -54,7 +54,7 @@ describe RelationshipsController do
       assert_select "#followers_count_user_#{@followee.id}", text: '1'
     end
 
-    it 'ブロック中の相手へのフォローは404を返し、記録を変えない' do
+    it 'ブロックした歌人をフォローしようとすると404を返し、フォローしない' do
       sign_in @user
       @user.block_user!(users(:taro))
 
@@ -72,7 +72,7 @@ describe RelationshipsController do
   end
 
   describe '#destroy' do
-    it '解除後にトーストと再フォロー用ボタンを返す' do
+    it 'フォローを解除すると完了を知らせ、ボタンから再びフォローできるようにする' do
       sign_in @user
       @user.follow(@followee)
 
@@ -86,7 +86,7 @@ describe RelationshipsController do
       assert_not @user.following?(@followee)
     end
 
-    it 'ブロックされた側がフォローを外してもブロックは残る' do
+    it '自分をブロックした歌人のフォローを解除しても、相手のブロックは残る' do
       sign_in @user
       @user.follow(@followee)
       @followee.block_user!(@user)
@@ -96,7 +96,7 @@ describe RelationshipsController do
       assert @followee.blocks.exists?(blocked_user: @user)
     end
 
-    it 'ブロック中の相手へのフォロー解除は404を返し、記録を変えない' do
+    it 'ブロックした歌人のフォローを解除しようとすると404を返し、フォローを残す' do
       sign_in @user
       @user.follow(@followee)
       @user.block_user!(users(:taro))
