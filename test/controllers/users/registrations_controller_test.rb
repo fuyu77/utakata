@@ -31,13 +31,21 @@ describe Users::RegistrationsController do
   end
 
   describe '#edit' do
-    it '設定はメールを初期表示し、パスワードと退会のタブを残す' do
+    it '本人のメールアドレスとパスワードの変更、退会の操作を提供する' do
       sign_in users(:hanako)
       get edit_user_registration_path
 
-      assert_equal %w[メール パスワード 退会], css_select('[role="tab"]').map(&:text)
-      assert_select '#mail.show.active input[name="user[email]"]'
-      assert_select '#profile, #user_avatar, #user_name, #user_profile, #user_twitter_id', count: 0
+      assert_select 'input[name="user[email]"][value=?]', users(:hanako).email
+      assert_select 'input[name="user[password]"]'
+      assert_select 'a[href=?][data-turbo-method="delete"]', user_registration_path
+    end
+
+    it 'プロフィールの入力欄とブロック一覧へのリンクは表示しない' do
+      sign_in users(:hanako)
+      get edit_user_registration_path
+
+      assert_select '#user_avatar, #user_name, #user_profile, #user_twitter_id', count: 0
+      assert_select 'a[href=?]', blocks_path, count: 0
     end
   end
 
@@ -63,7 +71,7 @@ describe Users::RegistrationsController do
 
       assert_response :unprocessable_content
       assert_select 'turbo-stream[action="replace"][target="toast"]'
-      assert_select '.toast-body', text: /パスワード/
+      assert_select '[role="alert"]', text: /パスワード/
     end
   end
 

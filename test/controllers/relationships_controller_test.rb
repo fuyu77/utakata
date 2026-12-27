@@ -8,23 +8,23 @@ describe RelationshipsController do
   before do
     @user = users(:hanako)
     @followee = users(:taro)
-    sign_in @user
   end
 
   describe '#create' do
     it 'フォロー後にトーストと解除用ボタンを返す' do
+      sign_in @user
       assert_difference 'Follow.count', 1 do
         post relationships_path, params: { user_id: @followee.id }, as: :turbo_stream
       end
 
       assert_response :success
       assert_select 'turbo-stream[action="replace"][target="toast"]'
-      assert_select 'turbo-stream[method="morph"] a.poet-follow[aria-pressed="true"][data-turbo-method="delete"]'
-      assert_select '.poet-follow[data-turbo-confirm]', count: 0
+      assert_select 'turbo-stream a[aria-pressed="true"][data-turbo-method="delete"]'
       assert @user.following?(@followee)
     end
 
     it 'フォロー済みのユーザーを重複してフォローしない' do
+      sign_in @user
       @user.follow(@followee)
 
       assert_no_difference 'Follow.count' do
@@ -34,24 +34,46 @@ describe RelationshipsController do
       assert_response :success
     end
 
-    it 'ブロックされた側からもフォローでき、相手には通知を表示しない' do
+    it 'ブロックされた側からはフォローできる' do
+      sign_in @user
       @followee.block_user!(@user)
-      get user_path(@followee)
 
-      assert_select 'a.poet-follow[href=?][aria-pressed="false"][data-turbo-method="post"]',
-                    relationships_path(user_id: @followee.id)
       post relationships_path, params: { user_id: @followee.id }, as: :turbo_stream
 
+      assert_response :success
       assert @user.following?(@followee)
-      sign_in @followee
-      get notifications_path
+    end
 
-      assert_not_includes response.body, @user.name
+    it 'ブロックした歌人を除いたフォロワー数を返す' do
+      sign_in @user
+      users(:jiro).follow(@followee)
+      @user.block_user!(users(:jiro))
+
+      post relationships_path, params: { user_id: @followee.id }, as: :turbo_stream
+
+      assert_select "#followers_count_user_#{@followee.id}", text: '1'
+    end
+
+    it 'ブロック中の相手へのフォローは404を返し、記録を変えない' do
+      sign_in @user
+      @user.block_user!(users(:taro))
+
+      assert_no_difference 'Follow.count' do
+        post relationships_path, params: { user_id: @followee.id }, as: :turbo_stream
+      end
+      assert_response :not_found
+    end
+
+    it '未ログインならログイン画面に移動する' do
+      post relationships_path, params: { user_id: @followee.id }
+
+      assert_redirected_to new_user_session_path
     end
   end
 
   describe '#destroy' do
     it '解除後にトーストと再フォロー用ボタンを返す' do
+      sign_in @user
       @user.follow(@followee)
 
       assert_difference 'Follow.count', -1 do
@@ -60,17 +82,35 @@ describe RelationshipsController do
 
       assert_response :success
       assert_select 'turbo-stream[action="replace"][target="toast"]'
-      assert_select 'turbo-stream[method="morph"] a.poet-follow[aria-pressed="false"][data-turbo-method="post"]'
+      assert_select 'turbo-stream a[aria-pressed="false"][data-turbo-method="post"]'
       assert_not @user.following?(@followee)
     end
 
     it 'ブロックされた側がフォローを外してもブロックは残る' do
+      sign_in @user
       @user.follow(@followee)
       @followee.block_user!(@user)
       delete relationship_path(@followee), as: :turbo_stream
 
       assert_not @user.following?(@followee)
       assert @followee.blocks.exists?(blocked_user: @user)
+    end
+
+    it 'ブロック中の相手へのフォロー解除は404を返し、記録を変えない' do
+      sign_in @user
+      @user.follow(@followee)
+      @user.block_user!(users(:taro))
+
+      assert_no_difference 'Follow.count' do
+        delete relationship_path(@followee), as: :turbo_stream
+      end
+      assert_response :not_found
+    end
+
+    it '未ログインならログイン画面に移動する' do
+      delete relationship_path(@followee)
+
+      assert_redirected_to new_user_session_path
     end
   end
 end

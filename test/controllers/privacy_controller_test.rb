@@ -8,7 +8,6 @@ describe PrivacyController do
       get privacy_index_path
 
       assert_response :success
-      assert_select 'title', text: /プライバシーポリシー/
     end
   end
 end

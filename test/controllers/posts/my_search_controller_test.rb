@@ -17,5 +17,11 @@ describe Posts::MySearchController do
       assert_not_includes response.body, '春の海です'
       assert_not_includes response.body, posts(:hanako_second).tanka
     end
+
+    it '未ログインならログイン画面に移動する' do
+      get posts_my_search_index_path(keyword: '歌')
+
+      assert_redirected_to new_user_session_path
+    end
   end
 end

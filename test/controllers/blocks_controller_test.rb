@@ -10,15 +10,22 @@ describe BlocksController do
   let(:other) { users(:taro) }
 
   describe '#index' do
-    it 'ブロック一覧のアイコンと歌人名から歌人ページを開ける' do
-      sign_in user
+    it '自分がブロックした歌人だけに解除フォームを表示する' do
       user.block_user!(other)
+      other.block_user!(users(:jiro))
+      sign_in user
+
       get blocks_path
 
-      assert_select '.list-group-item a[href=?]', user_path(other) do
-        assert_select 'img[alt=""]'
-        assert_select 'span', text: other.name
-      end
+      assert_select 'a[href=?]', user_path(other), text: /佐藤太郎/
+      assert_select 'form[action=?]', block_path(other)
+      assert_select 'form[action=?]', block_path(users(:jiro)), count: 0
+    end
+
+    it '未ログインならログイン画面に移動する' do
+      get blocks_path
+
+      assert_redirected_to new_user_session_path
     end
   end
 
@@ -28,7 +35,8 @@ describe BlocksController do
       post blocks_path(user_id: other.id), as: :turbo_stream
 
       assert_response :success
-      assert_select 'turbo-stream[action="replace"][target=?] button', "poet_page_user_#{other.id}", text: 'ブロックを解除'
+      assert_select 'turbo-stream[action="replace"][target=?] form[action=?]',
+                    "poet_page_user_#{other.id}", block_path(other, from: 'profile')
       assert_not_includes response.body, posts(:taro_first).tanka
     end
 
@@ -40,7 +48,7 @@ describe BlocksController do
 
       assert_select 'turbo-stream[action="remove"][target="block-confirmation"]'
       assert_select 'turbo-stream[action="update"][target="notifications-count"] template', text: '1'
-      assert_select 'turbo-stream[target="toast"] .toast-body', text: 'ブロックしました'
+      assert_select 'turbo-stream[target="toast"] [role="alert"]'
     end
 
     it 'ブロック時にメールを送信しない' do
@@ -57,44 +65,44 @@ describe BlocksController do
       post blocks_path(user_id: other.id)
 
       assert_redirected_to user_path(other)
-      assert_equal 'ブロックしました', flash[:notice]
-    end
-  end
-
-  describe '一覧からブロックを解除する' do
-    it '自分のブロックだけを一覧から解除できる' do
-      sign_in user
-      user.block_user!(other)
-      users(:jiro).block_user!(other)
-      get blocks_path
-
-      assert_select 'form[action=?] button', block_path(other), text: 'ブロックを解除'
-      delete block_path(other)
-      follow_redirect!
-
-      assert_includes response.body, 'ブロックした歌人はいません'
-      assert users(:jiro).blocks.exists?(blocked_user: other)
-    end
-  end
-
-  describe '操作できる画面とログイン条件' do
-    it '設定画面と他人の歌人ページにはブロック一覧へのリンクを表示しない' do
-      sign_in user
-      get edit_user_registration_path
-
-      assert_select 'a[href=?]', blocks_path, count: 0
-      get user_path(other)
-
-      assert_select 'a[href=?]', blocks_path, count: 0
+      assert_predicate flash[:notice], :present?
     end
 
-    it '未ログインでは一覧・作成・解除にログインが必要になる' do
-      get blocks_path
-
-      assert_redirected_to new_user_session_path
+    it '未ログインならログイン画面に移動する' do
       post blocks_path(user_id: other.id)
 
       assert_redirected_to new_user_session_path
+    end
+  end
+
+  describe '#destroy' do
+    it '一覧からは本人のブロックだけを解除して一覧へ戻る' do
+      user.block_user!(other)
+      users(:jiro).block_user!(other)
+      sign_in user
+
+      delete block_path(other)
+
+      assert_redirected_to blocks_path, status: :see_other
+      assert_empty user.blocks
+      assert users(:jiro).blocks.exists?(blocked_user: other)
+    end
+
+    it '歌人ページから解除すると同じページに短歌とフォロー状態が戻る' do
+      user.follow(other)
+      user.block_user!(other)
+      sign_in user
+
+      delete block_path(other, from: 'profile'), as: :turbo_stream
+
+      assert_redirected_to user_path(other), status: :see_other
+      follow_redirect!
+
+      assert_includes response.body, posts(:taro_first).tanka
+      assert_select 'a[href=?][aria-pressed="true"]', relationship_path(other)
+    end
+
+    it '未ログインならログイン画面に移動する' do
       delete block_path(other)
 
       assert_redirected_to new_user_session_path

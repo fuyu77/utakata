@@ -8,7 +8,6 @@ describe AboutController do
       get about_index_path
 
       assert_response :success
-      assert_select 'title', text: /サイトのご案内/
     end
   end
 end

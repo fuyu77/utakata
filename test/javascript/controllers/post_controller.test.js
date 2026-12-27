@@ -28,6 +28,24 @@ describe('PostController', () => {
     });
   });
 
+  describe('input', () => {
+    it('入力欄の内容を読み書きする', () => {
+      input.value = '春の歌';
+      expect(controller.input).toBe('春の歌');
+
+      controller.input = '夏の歌';
+      expect(input.value).toBe('夏の歌');
+    });
+  });
+
+  describe('preview', () => {
+    it('指定したHTMLでプレビューを置き換える', () => {
+      controller.preview = '<ruby>春<rt>はる</rt></ruby>';
+
+      expect(preview.innerHTML).toBe('<ruby>春<rt>はる</rt></ruby>');
+    });
+  });
+
   describe('previewPost', () => {
     it('入力プレビューでは許可していないHTMLタグと属性を反映しない', () => {
       input.value =
@@ -37,12 +55,6 @@ describe('PostController', () => {
       expect(preview.innerHTML).toBe(
         '<ruby>春<rt>はる</rt></ruby>危険<span class="tate">12</span>',
       );
-      expect(preview.querySelector('strong, img')).toBeNull();
-      expect(preview.querySelector('ruby').attributes).toHaveLength(0);
-      expect(preview.querySelector('rt').attributes).toHaveLength(0);
-      expect(
-        preview.querySelector('[onclick], [onerror], [style], [data-reading]'),
-      ).toBeNull();
     });
   });
 

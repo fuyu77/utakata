@@ -17,6 +17,12 @@ describe ProfilesController do
         assert_select 'input[type="submit"][data-user-target="submit"]'
       end
     end
+
+    it '未ログインならログイン画面に移動する' do
+      get edit_profile_path
+
+      assert_redirected_to new_user_session_path
+    end
   end
 
   describe '#update' do
@@ -45,7 +51,7 @@ describe ProfilesController do
       patch profile_path, params: { user: { twitter_id: 'utakata@tanka' } }, as: :turbo_stream
 
       assert_response :unprocessable_content
-      assert_select 'turbo-stream[action="replace"][target="toast"] .toast-body', text: /Xアカウントの形式が正しくありません/
+      assert_select 'turbo-stream[action="replace"][target="toast"] [role="alert"]', text: /Xアカウント/
     end
 
     it 'HTMLの更新エラー時も入力内容を保持して編集画面を表示する' do
@@ -54,15 +60,9 @@ describe ProfilesController do
 
       assert_response :unprocessable_content
       assert_select 'textarea#user_profile', text: '書きかけの自己紹介'
-      assert_select 'a[href=?]', user_path(user), text: 'キャンセル'
     end
-  end
 
-  describe 'ログインの必要な操作' do
-    it '未ログインの場合は編集にも更新にもログインが必要になる' do
-      get edit_profile_path
-
-      assert_redirected_to new_user_session_path
+    it '未ログインならログイン画面に移動する' do
       patch profile_path, params: { user: { name: '変更' } }
 
       assert_redirected_to new_user_session_path

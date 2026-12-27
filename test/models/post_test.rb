@@ -3,6 +3,70 @@
 require 'test_helper'
 
 describe Post do
+  describe 'tankaのバリデーション' do
+    let(:post) { posts(:hanako_first) }
+
+    it '空欄を許可しない' do
+      post.tanka = ' ' * 5
+
+      assert_not post.valid?
+      assert post.errors.of_kind?(:tanka, :blank)
+    end
+
+    it '4文字は拒否し、5文字から許可する' do
+      post.tanka = '歌' * 4
+
+      assert_not post.valid?
+      assert post.errors.of_kind?(:tanka, :too_short)
+
+      post.tanka = '歌' * 5
+
+      assert_predicate post, :valid?
+    end
+
+    it '1000文字まで許可し、1001文字は拒否する' do
+      post.tanka = '歌' * 1000
+
+      assert_predicate post, :valid?
+
+      post.tanka = '歌' * 1001
+
+      assert_not post.valid?
+      assert post.errors.of_kind?(:tanka, :too_long)
+    end
+
+    it '別の作者の短歌とも本文が重複できない' do
+      post.tanka = posts(:taro_first).tanka
+
+      assert_not post.valid?
+      assert post.errors.of_kind?(:tanka, :taken)
+    end
+  end
+
+  describe 'published_atのバリデーション' do
+    it '投稿日時を必須とする' do
+      post = posts(:hanako_first)
+      post.published_at = nil
+
+      assert_not post.valid?
+      assert post.errors.of_kind?(:published_at, :blank)
+    end
+  end
+
+  describe '.visible_to' do
+    it '閲覧者がブロックした作者の短歌だけを除く' do
+      users(:taro).block_user!(users(:hanako))
+
+      assert_equal posts(:taro_first, :jiro_first).sort_by(&:id), Post.visible_to(users(:taro)).order(:id).to_a
+    end
+
+    it '未ログインなら全員の短歌を返す' do
+      users(:taro).block_user!(users(:hanako))
+
+      assert_equal 4, Post.visible_to(nil).count
+    end
+  end
+
   describe '#input_tanka' do
     it '編集用の短歌記法に変換する' do
       post = posts(:hanako_first)
@@ -41,6 +105,14 @@ describe Post do
       users(:jiro).follow(post)
 
       assert_equal 2, post.likes_count
+    end
+
+    it '除外した歌人のいいねは数えない' do
+      post = posts(:hanako_first)
+      users(:taro).follow(post)
+      users(:jiro).follow(post)
+
+      assert_equal 1, post.likes_count(excluding: [users(:taro).id])
     end
   end
 

@@ -13,13 +13,27 @@ describe TimelineController do
 
       get timeline_index_path
 
-      assert_response :success
-      assert_select '.vertical.tanka-index .bi-suit-heart-fill'
-      rendered_posts = [posts(:hanako_first), posts(:taro_first), posts(:jiro_first)].map do |post|
-        response.body.include?(post.tanka)
-      end
+      assert_includes response.body, posts(:hanako_first).tanka
+      assert_includes response.body, posts(:taro_first).tanka
+      assert_not_includes response.body, posts(:jiro_first).tanka
+    end
 
-      assert_equal [true, true, false], rendered_posts
+    it 'フォロー中でもブロックした作者の投稿は表示しない' do
+      viewer = users(:hanako)
+      viewer.follow(users(:taro))
+      viewer.block_user!(users(:taro))
+      sign_in viewer
+
+      get timeline_index_path
+
+      assert_includes response.body, posts(:hanako_first).tanka
+      assert_not_includes response.body, posts(:taro_first).tanka
+    end
+
+    it '未ログインならログイン画面に移動する' do
+      get timeline_index_path
+
+      assert_redirected_to new_user_session_path
     end
   end
 end

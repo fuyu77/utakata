@@ -21,5 +21,9 @@ describe SqlQueries do
 
       assert_equal ids, SqlQueriesTestModel.where(id: ids).order_by_ids(ids).pluck(:id)
     end
+
+    it '空のIDリストなら何も返さない' do
+      assert_empty SqlQueriesTestModel.order_by_ids([])
+    end
   end
 end

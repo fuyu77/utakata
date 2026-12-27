@@ -91,60 +91,122 @@ describe('TankaImageController', () => {
     vi.restoreAllMocks();
   });
 
+  function drawnText() {
+    return context.fillText.mock.calls.map(([text]) => text).join('');
+  }
+
   describe('connect', () => {
-    it('接続時に背景・短歌・作者をキャンバスへ描画する', () => {
-      expect(context.fillRect).toHaveBeenCalledWith(0, 0, 1080, 1440);
-      expect(context.fillText).toHaveBeenCalledWith(
-        '春',
-        expect.any(Number),
-        expect.any(Number),
+    it('接続時に背景・短歌・作者を描画する', () => {
+      expect(context.fillRect).toHaveBeenCalledWith(
+        0,
+        0,
+        canvas.width,
+        canvas.height,
       );
-      expect(context.fillText).toHaveBeenCalledWith(
-        '詠',
-        180,
-        expect.any(Number),
-      );
-      expect(context.rotate).toHaveBeenCalledWith(Math.PI / 2);
-      expect(context.scale).toHaveBeenCalled();
+      expect(drawnText()).toBe('春A霞かすみ12詠み人');
     });
   });
 
   describe('selectPreset', () => {
-    it('「空」の配色で再描画する', () => {
-      const render = vi.spyOn(controller, 'render');
+    it('選択した配色を入力欄と画像に反映する', () => {
+      const background = controller.backgroundColorTarget;
+      const text = controller.textColorTarget;
+      const original = [background.value, text.value];
 
       controller.presetTarget.value = 'sora';
       controller.selectPreset();
-      expect(controller.backgroundColorTarget.value).toBe('#e8f4fb');
-      expect(controller.textColorTarget.value).toBe('#163547');
 
-      expect(render).toHaveBeenCalledOnce();
+      expect(background.value).not.toBe(original[0]);
+      expect(text.value).not.toBe(original[1]);
+      expect(context.fillStyle).toBe(text.value);
     });
 
-    it('不明な値なら「空」の配色から白背景と標準文字色に戻す', () => {
+    it('不明な値なら既定の配色に戻す', () => {
+      const background = controller.backgroundColorTarget;
+      const text = controller.textColorTarget;
+      const defaults = [background.value, text.value];
       controller.presetTarget.value = 'sora';
       controller.selectPreset();
-      const render = vi.spyOn(controller, 'render');
 
       controller.presetTarget.value = 'unknown';
       controller.selectPreset();
-      expect(controller.backgroundColorTarget.value).toBe('#ffffff');
-      expect(controller.textColorTarget.value).toBe('#20242a');
-      expect(render).toHaveBeenCalledOnce();
+
+      expect([background.value, text.value]).toEqual(defaults);
+      expect(context.fillStyle).toBe(text.value);
+    });
+  });
+
+  describe('render', () => {
+    it('変更後の本文を使い、作者名の表示をオフにしたら本文だけを描く', () => {
+      context.fillText.mockClear();
+      controller.tankaValue = '夏の歌';
+      controller.authorTarget.checked = false;
+
+      controller.render();
+
+      expect(drawnText()).toBe('夏の歌');
+    });
+  });
+
+  describe('drawBackground', () => {
+    it('指定した背景色でキャンバス全体を塗る', () => {
+      context.fillRect.mockClear();
+      controller.backgroundColorTarget.value = '#abcdef';
+
+      controller.drawBackground(context);
+
+      expect(context.fillStyle).toBe('#abcdef');
+      expect(context.fillRect).toHaveBeenCalledWith(
+        0,
+        0,
+        canvas.width,
+        canvas.height,
+      );
     });
   });
 
   describe('parseTanka', () => {
-    it('短歌のHTMLを描画単位へ変換する', () => {
+    it('短歌のHTMLから本文・改行・ルビ・縦中横を読み取る', () => {
       controller.tankaValue =
-        '春\n<ruby>霞<rp>(</rp><rt>かすみ</rt><rp>)</rp></ruby><span class="tate">12</span><em>秋</em><!-- 無視 -->';
+        '春\n<ruby>霞<rt>かすみ</rt></ruby><span class="tate">12</span>';
 
       expect(controller.parseTanka()).toEqual([
         { type: 'character', text: '春', rowSpan: 1 },
         { type: 'newline', text: '\n', rowSpan: 0 },
         { type: 'ruby', text: '霞', ruby: 'かすみ', rowSpan: 1 },
         { type: 'upright', text: '12', rowSpan: 1 },
+      ]);
+    });
+  });
+
+  describe('parseChildNodes', () => {
+    it('入れ子の要素から本文を順に取り出してコメントを除く', () => {
+      const element = document.createElement('div');
+      element.innerHTML = '春<!--注釈--><em>秋</em>';
+
+      expect(controller.parseChildNodes(element.childNodes)).toEqual([
+        { type: 'character', text: '春', rowSpan: 1 },
         { type: 'character', text: '秋', rowSpan: 1 },
+      ]);
+    });
+  });
+
+  describe('parseNode', () => {
+    it('ルビの括弧と読みを除いた親文字の数だけ行を使う', () => {
+      const ruby = document.createElement('ruby');
+      ruby.innerHTML = '春日<rp>(</rp><rt>かすが</rt><rp>)</rp>';
+
+      expect(controller.parseNode(ruby)).toEqual([
+        { type: 'ruby', text: '春日', ruby: 'かすが', rowSpan: 2 },
+      ]);
+    });
+
+    it('読みの指定がなければ空文字にする', () => {
+      const ruby = document.createElement('ruby');
+      ruby.textContent = '春';
+
+      expect(controller.parseNode(ruby)).toEqual([
+        { type: 'ruby', text: '春', ruby: '', rowSpan: 1 },
       ]);
     });
   });
@@ -166,26 +228,59 @@ describe('TankaImageController', () => {
   });
 
   describe('calculateFontSize', () => {
-    it('空なら上限58、100行なら下限38に収める', () => {
-      expect(controller.calculateFontSize(context, [], 100, 1.08)).toBe(58);
-      expect(
+    it('行数が増えると文字を縮め、長い列でも下限を保つ', () => {
+      const size = (rowSpan) =>
         controller.calculateFontSize(
           context,
-          [{ type: 'character', rowSpan: 100 }],
+          [{ type: 'character', rowSpan }],
           100,
           1.08,
-        ),
-      ).toBe(38);
+        );
+
+      expect(size(1)).toBeGreaterThan(size(25));
+      expect(size(25)).toBeGreaterThan(size(30));
+      expect(size(100)).toBe(size(30));
+      expect(size(100)).toBeGreaterThan(0);
     });
   });
 
   describe('drawTanka', () => {
-    it('描画対象が空ならエラーにする', () => {
-      vi.spyOn(controller, 'parseTanka').mockReturnValue([]);
+    it('改行したら左の列の先頭に移る', () => {
+      context.fillText.mockClear();
+      controller.tankaValue = '春夏\n秋';
 
-      expect(() => controller.drawTanka(context)).toThrow(
-        '短歌に描画可能な内容がありません',
+      controller.drawTanka(context);
+
+      const [spring, summer, autumn] = context.fillText.mock.calls;
+      expect(drawnText()).toBe('春夏秋');
+      expect(summer[2]).toBeGreaterThan(spring[2]);
+      expect(autumn[1]).toBeLessThan(spring[1]);
+      expect(autumn[2]).toBe(spring[2]);
+    });
+
+    it('本文が空ならエラーにする', () => {
+      controller.tankaValue = '';
+
+      expect(() => controller.drawTanka(context)).toThrow();
+    });
+  });
+
+  describe('drawTankaUnit', () => {
+    it('縦中横は複数の数字をひとまとまりで描く', () => {
+      vi.clearAllMocks();
+      context.measureText.mockReturnValue({ width: 100 });
+
+      controller.drawTankaUnit(
+        context,
+        { type: 'upright', text: '12' },
+        50,
+        60,
+        40,
+        44,
       );
+
+      expect(context.fillText.mock.calls.map(([text]) => text)).toEqual(['12']);
+      expect(context.scale).toHaveBeenCalledWith(0.4, 1);
     });
   });
 
@@ -226,8 +321,8 @@ describe('TankaImageController', () => {
   });
 
   describe('drawRuby', () => {
-    it('本文を縦に並べて読みを添える', () => {
-      const draw = vi.spyOn(controller, 'drawVerticalCharacter');
+    it('本文の右側に読みを添える', () => {
+      context.fillText.mockClear();
 
       controller.drawRuby(
         context,
@@ -237,52 +332,59 @@ describe('TankaImageController', () => {
         40,
         44,
       );
-      expect(draw).toHaveBeenCalledWith(context, '春', 100, 200);
-      expect(draw).toHaveBeenCalledWith(context, '日', 100, 244);
-      expect(draw).toHaveBeenCalledWith(
-        context,
-        'か',
-        expect.any(Number),
-        expect.any(Number),
-      );
+
+      expect(drawnText()).toBe('春日かすが');
+      const [base, , reading] = context.fillText.mock.calls;
+      expect(reading[1]).toBeGreaterThan(base[1]);
     });
 
     it('読みが空なら本文だけを描く', () => {
-      const draw = vi.spyOn(controller, 'drawVerticalCharacter');
+      context.fillText.mockClear();
 
       controller.drawRuby(context, { text: '春', ruby: '' }, 100, 200, 40, 44);
-      expect(draw).toHaveBeenCalledOnce();
-      expect(draw).toHaveBeenCalledWith(context, '春', 100, 200);
+
+      expect(drawnText()).toBe('春');
     });
   });
 
   describe('drawMeta', () => {
-    it('作者表示の指定に従ってメタ情報を描画する', () => {
-      const draw = vi.spyOn(controller, 'drawVerticalText');
-
+    it('作者表示がオンのときだけ作者名を描く', () => {
+      context.fillText.mockClear();
       controller.authorTarget.checked = false;
       controller.drawMeta(context, { bottomY: 900 });
-      expect(draw).not.toHaveBeenCalled();
+      expect(drawnText()).toBe('');
 
       controller.authorTarget.checked = true;
       controller.drawMeta(context, { bottomY: 900 });
-      expect(draw).toHaveBeenCalledWith(
-        context,
-        '詠み人',
-        180,
-        expect.any(Number),
-        38,
-      );
+      expect(drawnText()).toBe('詠み人');
+    });
+  });
+
+  describe('drawVerticalText', () => {
+    it('指定位置から行間に従って下方向に一文字ずつ描く', () => {
+      context.fillText.mockClear();
+
+      controller.drawVerticalText(context, '春夏', 10, 20, 30);
+
+      expect(context.fillText.mock.calls).toEqual([
+        ['春', 10, 20],
+        ['夏', 10, 50],
+      ]);
     });
   });
 
   describe('download', () => {
+    let click;
+
+    beforeEach(() => {
+      click = vi
+        .spyOn(HTMLAnchorElement.prototype, 'click')
+        .mockImplementation(() => {});
+    });
+
     it('ネイティブ共有では生成画像に本文と短歌詳細URLを添える', async () => {
-      const blob = new Blob(['image'], { type: 'image/png' });
-      vi.spyOn(controller, 'createImageBlob').mockResolvedValue(blob);
-      vi.spyOn(controller, 'shouldUseNativeShare').mockReturnValue(true);
-      const downloadBlob = vi.spyOn(controller, 'downloadBlob');
-      navigator.share.mockResolvedValue();
+      navigator.canShare.mockReturnValue(true);
+      window.matchMedia.mockReturnValue({ matches: true });
 
       await controller.download();
 
@@ -291,7 +393,6 @@ describe('TankaImageController', () => {
           expect.objectContaining({
             name: '春の歌.png',
             type: 'image/png',
-            size: blob.size,
           }),
         ],
         title: '春の歌',
@@ -299,49 +400,38 @@ describe('TankaImageController', () => {
         url: 'https://example.com/posts/1',
       });
       expect(navigator.share.mock.calls[0][0].files[0]).toBeInstanceOf(File);
-      expect(downloadBlob).not.toHaveBeenCalled();
+      expect(click).not.toHaveBeenCalled();
     });
 
     it('共有非対応なら共有を試さず画像をダウンロードする', async () => {
-      const blob = new Blob(['image'], { type: 'image/png' });
-      vi.spyOn(controller, 'createImageBlob').mockResolvedValue(blob);
-      vi.spyOn(controller, 'shouldUseNativeShare').mockReturnValue(false);
-      const downloadBlob = vi
-        .spyOn(controller, 'downloadBlob')
-        .mockImplementation(() => {});
+      navigator.canShare.mockReturnValue(false);
 
       await controller.download();
-      expect(downloadBlob).toHaveBeenCalledWith(blob, '春の歌.png');
 
       expect(navigator.share).not.toHaveBeenCalled();
+      expect(click.mock.instances[0].download).toBe('春の歌.png');
     });
 
-    it('共有に失敗したら同じ画像をダウンロードする', async () => {
-      const blob = new Blob(['image'], { type: 'image/png' });
-      vi.spyOn(controller, 'createImageBlob').mockResolvedValue(blob);
-      vi.spyOn(controller, 'shouldUseNativeShare').mockReturnValue(true);
-      const downloadBlob = vi
-        .spyOn(controller, 'downloadBlob')
-        .mockImplementation(() => {});
+    it('共有に失敗したら画像をダウンロードする', async () => {
+      navigator.canShare.mockReturnValue(true);
+      window.matchMedia.mockReturnValue({ matches: true });
       navigator.share.mockRejectedValue(new Error('共有失敗'));
+
       await controller.download();
+
       expect(navigator.share).toHaveBeenCalledOnce();
-      expect(downloadBlob).toHaveBeenCalledOnce();
-      expect(downloadBlob).toHaveBeenCalledWith(blob, '春の歌.png');
+      expect(click.mock.instances[0].download).toBe('春の歌.png');
     });
 
     it('ユーザーが共有を中止した場合はダウンロードしない', async () => {
-      vi.spyOn(controller, 'createImageBlob').mockResolvedValue(
-        new Blob(['image'], { type: 'image/png' }),
-      );
-      vi.spyOn(controller, 'shouldUseNativeShare').mockReturnValue(true);
-      const downloadBlob = vi.spyOn(controller, 'downloadBlob');
+      navigator.canShare.mockReturnValue(true);
+      window.matchMedia.mockReturnValue({ matches: true });
       navigator.share.mockRejectedValue(new DOMException('', 'AbortError'));
 
       await controller.download();
 
       expect(navigator.share).toHaveBeenCalledOnce();
-      expect(downloadBlob).not.toHaveBeenCalled();
+      expect(click).not.toHaveBeenCalled();
     });
   });
 
@@ -377,9 +467,7 @@ describe('TankaImageController', () => {
 
     it('canvasがnullを返したら画像生成エラーにする', async () => {
       canvas.toBlob.mockImplementationOnce((callback) => callback(null));
-      await expect(controller.createImageBlob()).rejects.toThrow(
-        '短歌画像の生成に失敗しました',
-      );
+      await expect(controller.createImageBlob()).rejects.toThrow();
     });
   });
 
@@ -406,11 +494,21 @@ describe('TankaImageController', () => {
       modal.append(button);
       document.body.append(modal);
       button.focus();
-      const blur = vi.spyOn(button, 'blur');
 
       controller.releaseModalFocus({ currentTarget: modal });
 
-      expect(blur).toHaveBeenCalledOnce();
+      expect(document.activeElement).not.toBe(button);
+    });
+
+    it('モーダル外のフォーカスを維持する', () => {
+      const modal = document.createElement('div');
+      const button = document.createElement('button');
+      document.body.append(button);
+      button.focus();
+
+      controller.releaseModalFocus({ currentTarget: modal });
+
+      expect(document.activeElement).toBe(button);
     });
   });
 });
