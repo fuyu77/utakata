@@ -94,6 +94,14 @@ describe FavoritesController do
 
       assert @user.following?(@post)
     end
+
+    it '未ログインならいいねを追加せずログイン画面に移動する' do
+      assert_no_difference 'Follow.count' do
+        post favorites_path, params: { post_id: @post.id }, as: :turbo_stream
+      end
+
+      assert_redirected_to new_user_session_path
+    end
   end
 
   describe '#destroy' do
@@ -120,6 +128,15 @@ describe FavoritesController do
         delete favorite_path(@post), as: :turbo_stream
       end
       assert_response :not_found
+    end
+
+    it '未ログインならいいねを解除せずログイン画面に移動する' do
+      @user.follow(@post)
+
+      delete favorite_path(@post), as: :turbo_stream
+
+      assert_redirected_to new_user_session_path
+      assert @user.following?(@post)
     end
   end
 end
