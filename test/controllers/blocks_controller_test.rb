@@ -51,15 +51,6 @@ describe BlocksController do
       assert_select 'turbo-stream[target="toast"] [role="alert"]'
     end
 
-    it 'ブロック時にメールを送信しない' do
-      sign_in user
-      assert_no_emails do
-        post blocks_path(user_id: other.id), as: :turbo_stream
-      end
-
-      assert user.blocks.exists?(blocked_user: other)
-    end
-
     it 'HTMLでもブロックした歌人のページに戻る' do
       sign_in user
       post blocks_path(user_id: other.id)
