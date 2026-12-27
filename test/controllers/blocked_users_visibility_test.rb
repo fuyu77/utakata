@@ -189,7 +189,10 @@ class BlockedUsersVisibilityTest < ActionDispatch::IntegrationTest
     @other.follow(posts(:hanako_first))
     users(:jiro).follow(@viewer)
 
-    assert_equal 1, Follow.notifications_for(@viewer).where(read: false).count
+    get root_path
+
+    assert_select '#notifications-count', text: '1'
+
     get notifications_path
 
     assert_not_includes response.body, @other.name

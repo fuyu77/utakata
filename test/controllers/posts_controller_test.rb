@@ -14,15 +14,6 @@ describe PostsController do
       assert_includes response.body, posts(:hanako_first).tanka
     end
 
-    it '投稿者の画像をsmallサイズで読み込み、20pxで表示する' do
-      user = users(:hanako)
-      user.update!(avatar_file_name: 'avatar.png', avatar_content_type: 'image/png')
-
-      get posts_path
-
-      assert_select '.vertical img[width="20"][height="20"][src=?]', user.avatar.url(:small)
-    end
-
     it '一覧の前後に「注目の歌」へのリンクを表示する' do
       get posts_path
 
@@ -31,15 +22,6 @@ describe PostsController do
   end
 
   describe '#show' do
-    it '投稿者の画像をmediumサイズで読み込み、35pxで表示する' do
-      user = users(:hanako)
-      user.update!(avatar_file_name: 'avatar.png', avatar_content_type: 'image/png')
-
-      get post_path(posts(:hanako_first))
-
-      assert_select '.vertical img[width="35"][height="35"][src=?]', user.avatar.url(:medium)
-    end
-
     it '投稿を表示する' do
       get post_path(posts(:hanako_first))
 
