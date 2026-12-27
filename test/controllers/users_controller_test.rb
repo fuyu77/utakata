@@ -73,7 +73,7 @@ describe UsersController do
 
       get user_path(user)
 
-      assert_select 'form[action=?]', blocks_path(user_id: user.id), count: 0
+      assert_select 'form[action=?]', user_block_path(user), count: 0
     end
 
     it 'ログインすると他の歌人のページからその歌人をブロックできる' do
@@ -81,7 +81,7 @@ describe UsersController do
 
       get user_path(other)
 
-      assert_select 'form[action=?]', blocks_path(user_id: other.id)
+      assert_select 'form[action=?]', user_block_path(other)
     end
 
     it '他の歌人のページにはプロフィール編集と「ブロックした歌人」へのリンクを表示しない' do
@@ -97,7 +97,7 @@ describe UsersController do
       get user_path(other)
 
       assert_select 'a[href=?]', edit_profile_path, count: 0
-      assert_select 'form[action=?]', blocks_path(user_id: other.id), count: 0
+      assert_select 'form[action=?]', user_block_path(other), count: 0
     end
 
     it 'ブロック中も名前と自己紹介は読めるが短歌は読めない' do
@@ -117,9 +117,9 @@ describe UsersController do
 
       get user_path(other)
 
-      assert_select 'form[action=?]', block_path(other, from: 'profile')
-      assert_select 'form[action=?]', blocks_path(user_id: other.id), count: 0
-      assert_select 'a[href=?]', relationships_path(user_id: other.id), count: 0
+      assert_select 'form[action=?]', user_block_path(other, from: 'profile')
+      assert_select 'form[action=?]', user_block_path(other), count: 0
+      assert_select 'a[href=?]', user_relationship_path(other), count: 0
     end
 
     it 'ブロック中はフォロー関係へのリンクを表示しない' do

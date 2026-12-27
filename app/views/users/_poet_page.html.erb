@@ -12,13 +12,13 @@
       </a>
     <% end %>
     <% if blocked %>
-      <%= render 'blocks/unblock', user: user, from: 'profile' %>
+      <%= render 'users/blocks/unblock', user: user, from: 'profile' %>
     <% elsif mypage %>
       <%= link_to edit_profile_path, class: 'btn btn-utakata-outline poet-action poet-edit', aria: { label: 'プロフィール編集' } do %>
         <i class="bi bi-pencil" aria-hidden="true"></i>編集
       <% end %>
     <% elsif other_user %>
-      <%= render 'relationships/follow', user: user, following: current_user.following?(user) %>
+      <%= render 'users/relationships/follow', user: user, following: current_user.following?(user) %>
     <% end %>
     <% if mypage || (other_user && !blocked) %>
       <div class="dropdown">
@@ -45,7 +45,7 @@
           フォロー<span><%= user.following_by_type_count('User', excluding: blocked_ids_for_counts) %></span>
         <% end %>
         <%= link_to user_followers_path(user) do %>
-          フォロワー<%= render 'relationships/followers_count', user: user %>
+          フォロワー<%= render 'users/relationships/followers_count', user: user %>
         <% end %>
       <% end %>
       <div>投稿数<span><%= posts_count %></span></div>
@@ -66,5 +66,5 @@
 </section>
 
 <% if other_user && !blocked %>
-  <%= render 'blocks/confirmation', user: user %>
+  <%= render 'users/blocks/confirmation', user: user %>
 <% end %>

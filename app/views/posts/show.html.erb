@@ -24,16 +24,16 @@
       </div>
       <% if current_user && current_user.id != @post.user_id %>
         <% if current_user.following?(@post) %>
-          <%= render 'favorites/unlike', post: @post, size: 'lg' %>
+          <%= render 'posts/favorites/unlike', post: @post, size: 'lg' %>
         <% else %>
-          <%= render 'favorites/like', post: @post, size: 'lg' %>
+          <%= render 'posts/favorites/like', post: @post, size: 'lg' %>
         <% end %>
       <% else %>
         <div>
           <i class="lg bi bi-suit-heart-fill bi-vertical"></i>
         </div>
       <% end %>
-      <%= render 'favorites/favorites_count', post: @post, size: 'lg' %>
+      <%= render 'posts/favorites/favorites_count', post: @post, size: 'lg' %>
       <% if current_user && current_user.id == @user.id %>
         <div class="my-1">
           <button type="button"

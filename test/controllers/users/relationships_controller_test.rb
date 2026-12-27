@@ -2,7 +2,7 @@
 
 require 'test_helper'
 
-describe RelationshipsController do
+describe Users::RelationshipsController do
   include Devise::Test::IntegrationHelpers
 
   before do
@@ -14,7 +14,7 @@ describe RelationshipsController do
     it 'フォローすると完了を知らせ、ボタンからフォローを解除できるようにする' do
       sign_in @user
       assert_difference 'Follow.count', 1 do
-        post relationships_path, params: { user_id: @followee.id }, as: :turbo_stream
+        post user_relationship_path(@followee), as: :turbo_stream
       end
 
       assert_response :success
@@ -28,7 +28,7 @@ describe RelationshipsController do
       @user.follow(@followee)
 
       assert_no_difference 'Follow.count' do
-        post relationships_path, params: { user_id: @followee.id }, as: :turbo_stream
+        post user_relationship_path(@followee), as: :turbo_stream
       end
 
       assert_response :success
@@ -38,7 +38,7 @@ describe RelationshipsController do
       sign_in @user
       @followee.block_user!(@user)
 
-      post relationships_path, params: { user_id: @followee.id }, as: :turbo_stream
+      post user_relationship_path(@followee), as: :turbo_stream
 
       assert_response :success
       assert @user.following?(@followee)
@@ -49,7 +49,7 @@ describe RelationshipsController do
       users(:jiro).follow(@followee)
       @user.block_user!(users(:jiro))
 
-      post relationships_path, params: { user_id: @followee.id }, as: :turbo_stream
+      post user_relationship_path(@followee), as: :turbo_stream
 
       assert_select "#followers_count_user_#{@followee.id}", text: '1'
     end
@@ -59,13 +59,13 @@ describe RelationshipsController do
       @user.block_user!(users(:taro))
 
       assert_no_difference 'Follow.count' do
-        post relationships_path, params: { user_id: @followee.id }, as: :turbo_stream
+        post user_relationship_path(@followee), as: :turbo_stream
       end
       assert_response :not_found
     end
 
     it '未ログインならログイン画面に移動する' do
-      post relationships_path, params: { user_id: @followee.id }
+      post user_relationship_path(@followee)
 
       assert_redirected_to new_user_session_path
     end
@@ -77,7 +77,7 @@ describe RelationshipsController do
       @user.follow(@followee)
 
       assert_difference 'Follow.count', -1 do
-        delete relationship_path(@followee), as: :turbo_stream
+        delete user_relationship_path(@followee), as: :turbo_stream
       end
 
       assert_response :success
@@ -90,7 +90,7 @@ describe RelationshipsController do
       sign_in @user
       @user.follow(@followee)
       @followee.block_user!(@user)
-      delete relationship_path(@followee), as: :turbo_stream
+      delete user_relationship_path(@followee), as: :turbo_stream
 
       assert_not @user.following?(@followee)
       assert @followee.blocks.exists?(blocked_user: @user)
@@ -102,13 +102,13 @@ describe RelationshipsController do
       @user.block_user!(users(:taro))
 
       assert_no_difference 'Follow.count' do
-        delete relationship_path(@followee), as: :turbo_stream
+        delete user_relationship_path(@followee), as: :turbo_stream
       end
       assert_response :not_found
     end
 
     it '未ログインならログイン画面に移動する' do
-      delete relationship_path(@followee)
+      delete user_relationship_path(@followee)
 
       assert_redirected_to new_user_session_path
     end
