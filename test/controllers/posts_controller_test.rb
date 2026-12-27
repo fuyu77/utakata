@@ -13,7 +13,7 @@ describe PostsController do
       assert_includes response.body, posts(:hanako_first).tanka
     end
 
-    it 'ブロックした作者の短歌を除き、残った短歌のいいね数にも反映する' do
+    it 'ブロックした歌人の短歌を表示せず、その歌人のいいねを短歌のいいね数に含めない' do
       viewer = users(:hanako)
       viewer.block_user!(users(:taro))
       target = posts(:jiro_first)
