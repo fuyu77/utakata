@@ -37,7 +37,7 @@ describe PostsController do
       assert_includes response.body, users(:hanako).name
     end
 
-    it 'ブロックした作者の短歌に直接アクセスすると404を返す' do
+    it 'ブロックした歌人の短歌に直接アクセスすると404を返す' do
       users(:hanako).block_user!(users(:taro))
       sign_in users(:hanako)
 

@@ -24,7 +24,7 @@ describe Posts::SearchController do
       assert_redirected_to users_path
     end
 
-    it 'キーワードに一致してもブロックした作者の短歌を除く' do
+    it 'キーワードに一致してもブロックした歌人の短歌を除く' do
       viewer = users(:hanako)
       viewer.block_user!(users(:taro))
       sign_in viewer

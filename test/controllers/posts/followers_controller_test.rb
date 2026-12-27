@@ -34,7 +34,7 @@ describe Posts::FollowersController do
       assert_includes response.body, users(:taro).name
     end
 
-    it 'ブロックした作者の短歌にいいねした人の一覧を直接開くと404を返す' do
+    it 'ブロックした歌人の短歌にいいねした人の一覧を直接開くと404を返す' do
       users(:hanako).block_user!(users(:taro))
       sign_in users(:hanako)
 

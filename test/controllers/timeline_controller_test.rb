@@ -18,7 +18,7 @@ describe TimelineController do
       assert_not_includes response.body, posts(:jiro_first).tanka
     end
 
-    it 'フォロー中でもブロックした作者の投稿は表示しない' do
+    it 'フォロー中でもブロックした歌人の投稿は表示しない' do
       viewer = users(:hanako)
       viewer.follow(users(:taro))
       viewer.block_user!(users(:taro))

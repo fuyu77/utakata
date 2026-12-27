@@ -21,7 +21,7 @@ describe FavoritesController do
       assert_includes response.body, @post.tanka
     end
 
-    it 'ブロックした作者の短歌は解除するまで一覧に表示しない' do
+    it 'ブロックした歌人の短歌は解除するまで一覧に表示しない' do
       sign_in @user
       @user.follow(@post)
       @user.block_user!(users(:taro))

@@ -54,7 +54,7 @@ describe Post do
   end
 
   describe '.visible_to' do
-    it '閲覧者がブロックした作者の短歌だけを除く' do
+    it '閲覧者がブロックした歌人の短歌だけを除く' do
       users(:taro).block_user!(users(:hanako))
 
       assert_equal posts(:taro_first, :jiro_first).sort_by(&:id), Post.visible_to(users(:taro)).order(:id).to_a
