@@ -23,13 +23,15 @@ describe FavoritesController do
   end
 
   describe '#create' do
-    it '投稿をいいねする' do
+    it 'いいねして更新後の件数を返す' do
       assert_difference 'Follow.count', 1 do
         post favorites_path, params: { post_id: @post.id }, as: :turbo_stream
       end
 
       assert_response :success
       assert @user.following?(@post)
+      assert_select 'turbo-stream[action="update"][target=?] .favorites-count',
+                    "favorites_count_post_#{@post.id}", text: '1'
     end
 
     it 'いいね済みの投稿には重複していいねしない' do
@@ -44,7 +46,7 @@ describe FavoritesController do
   end
 
   describe '#destroy' do
-    it '投稿のいいねを外す' do
+    it 'いいねを外して更新後の件数を返す' do
       @user.follow(@post)
 
       assert_difference 'Follow.count', -1 do
@@ -53,6 +55,8 @@ describe FavoritesController do
 
       assert_response :success
       assert_not @user.following?(@post)
+      assert_select 'turbo-stream[action="update"][target=?] .favorites-count',
+                    "favorites_count_post_#{@post.id}", text: '0'
     end
   end
 end

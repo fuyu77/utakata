@@ -34,18 +34,27 @@ describe Post do
   end
 
   describe '#likes_count' do
-    it 'いいね数を返す' do
+    it '作者へのフォローを含めず短歌のいいね数を返す' do
       post = posts(:hanako_first)
-      create_follow!(follower: users(:taro), followable: post)
-      create_follow!(follower: users(:jiro), followable: post)
+      users(:taro).follow(users(:hanako))
+      users(:taro).follow(post)
+      users(:jiro).follow(post)
 
       assert_equal 2, post.likes_count
     end
   end
 
-  private
+  describe '#destroy!' do
+    it '削除した短歌へのいいねだけが消え、作者へのフォローと別の短歌へのいいねは残る' do
+      user = users(:hanako)
+      post = posts(:taro_first)
+      follow = user.follow(users(:taro))
+      user.follow(post)
+      like = user.follow(posts(:jiro_first))
 
-  def create_follow!(follower:, followable:)
-    Follow.create!(follower:, followable:, user_id: followable.user_id)
+      post.destroy!
+
+      assert_equal [follow, like], user.follows.order(:id).to_a
+    end
   end
 end

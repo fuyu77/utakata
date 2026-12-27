@@ -6,14 +6,16 @@ describe Posts::MySearchController do
   include Devise::Test::IntegrationHelpers
 
   describe '#index' do
-    it '自分の投稿をキーワードで検索する' do
+    it '一致する自分の投稿だけを返し、他人の一致する投稿と自分の不一致の投稿を除く' do
+      posts(:taro_first).update!(tanka: '春の海です')
       sign_in users(:hanako)
 
       get posts_my_search_index_path(keyword: '春')
 
       assert_response :success
       assert_includes response.body, posts(:hanako_first).tanka
-      assert_not_includes response.body, posts(:taro_first).tanka
+      assert_not_includes response.body, '春の海です'
+      assert_not_includes response.body, posts(:hanako_second).tanka
     end
   end
 end

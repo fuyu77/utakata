@@ -62,6 +62,7 @@ describe PostsController do
       get new_post_path
 
       assert_response :success
+      assert_select 'form[action=?] textarea[name="post[tanka]"]', posts_path
     end
   end
 
@@ -72,6 +73,7 @@ describe PostsController do
       get edit_post_path(posts(:hanako_first))
 
       assert_response :success
+      assert_select 'textarea[name="post[tanka]"]', text: '春の歌です'
     end
 
     it '他ユーザーの投稿の場合はトップページへ遷移する' do
@@ -96,7 +98,7 @@ describe PostsController do
       assert_equal '泡<rp>（</rp><rt>うた</rt><rp>）</rp><span class="tate">縦書き</span>', user.posts.last.tanka
     end
 
-    it '不正な投稿の場合はエラーを表示する' do
+    it '本文が空の場合はエラーを表示する' do
       sign_in users(:hanako)
 
       assert_no_difference 'Post.count' do
@@ -105,7 +107,7 @@ describe PostsController do
 
       assert_response :success
       assert_select 'turbo-stream[action="replace"][target="toast"]'
-      assert_includes response.body, 'alert'
+      assert_select '[role="alert"] .toast-body', text: /短歌/
     end
   end
 
@@ -120,14 +122,15 @@ describe PostsController do
       assert_equal '更新後の短歌です', post_record.reload.tanka
     end
 
-    it '不正な投稿の場合はトーストを置き換える' do
+    it '本文が空の場合はトーストを置き換える' do
       post_record = posts(:hanako_first)
       sign_in users(:hanako)
 
       patch post_path(post_record), params: { post: { tanka: '' } }, as: :turbo_stream
 
       assert_response :success
-      assert_select 'turbo-stream[action="replace"][target="toast"]'
+      assert_select 'turbo-stream[action="replace"][target="toast"] .toast-body', text: /短歌/
+      assert_equal '春の歌です', post_record.reload.tanka
     end
   end
 

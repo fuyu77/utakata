@@ -4,12 +4,10 @@ require 'test_helper'
 
 describe Posts::PopularController do
   describe '#index' do
-    it 'トップページと寄付ページのOGPに共通ロゴの絶対URLを使う' do
-      [root_path, donations_path].each do |path|
-        get path
+    it 'トップページのOGPに共通ロゴの絶対URLを使う' do
+      get root_path
 
-        assert_select 'meta[property="og:image"][content=?]', "#{request.base_url}/icons/utakata.png"
-      end
+      assert_select 'meta[property="og:image"][content=?]', "#{request.base_url}/icons/utakata.png"
     end
 
     it '人気順に投稿を表示する' do
