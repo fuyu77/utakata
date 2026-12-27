@@ -4,7 +4,7 @@
     <% if current_user %>
       <ul class="navbar-nav ms-auto">
         <li class="nav-item form-inline me-2 text-white">
-          <%= link_to content_tag(:i, '', class: 'bi bi-bell-fill'), notifications_path %>
+          <%= link_to content_tag(:i, '', class: 'bi bi-bell-fill'), notifications_path, aria: { label: '通知' } %>
           <div class="sm top" id="notifications-count">
             <%= notifications_count %>
           </div>

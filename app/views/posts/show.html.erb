@@ -18,7 +18,7 @@
         <%= @post.published_at.strftime('%Y.%-m.%-d %-H:%M') %>
       </div>
       <div class="my-1">
-        <a href="<%= @twitter_share_url %>" target="_blank" rel="noopener noreferrer">
+        <a href="<%= @twitter_share_url %>" target="_blank" rel="noopener noreferrer" aria-label="Xでシェア">
           <i class="lg bi bi-twitter bi-vertical"></i>
         </a>
       </div>
@@ -45,10 +45,10 @@
           </button>
         </div>
         <div class="my-1">
-          <%= link_to content_tag(:i, '', class: "lg bi bi-pencil bi-vertical"), edit_post_path(@post) %>
+          <%= link_to content_tag(:i, '', class: "lg bi bi-pencil bi-vertical"), edit_post_path(@post), aria: { label: '短歌を編集' } %>
         </div>
         <div class="my-1">
-          <%= link_to content_tag(:i, '', class: "lg bi bi-trash bi-vertical"), post_path(@post), data: { turbo_method: :delete, turbo_confirm: '本当に削除しますか？' } %>
+          <%= link_to content_tag(:i, '', class: "lg bi bi-trash bi-vertical"), post_path(@post), aria: { label: '短歌を削除' }, data: { turbo_method: :delete, turbo_confirm: '本当に削除しますか？' } %>
         </div>
       <% end %>
     </div>
