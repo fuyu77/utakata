@@ -1,12 +1,12 @@
 # 開発ガイドライン
 
-## コマンドリスト
-
-- Set up: `docker compose run --rm app bin/setup`
-- Rails Test: `docker compose run --rm app bin/test`
-- Rails Lint: `docker compose run --rm app bin/rubocop`
-- JavaScript Test: `docker compose run --rm app npm test`
-- JavaScript Lint: `docker compose run --rm app npm run lint`
+| 用途                 | コマンド                                   |
+| -------------------- | ------------------------------------------ |
+| 環境構築             | `docker compose run --rm app bin/setup`    |
+| Railsのテスト        | `docker compose run --rm app bin/test`     |
+| Railsの静的解析      | `docker compose run --rm app bin/rubocop`  |
+| JavaScriptのテスト   | `docker compose run --rm app npm test`     |
+| JavaScriptの静的解析 | `docker compose run --rm app npm run lint` |
 
 ## 使用言語
 
