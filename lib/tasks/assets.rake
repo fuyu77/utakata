@@ -6,3 +6,7 @@ require_relative '../asset_precompression'
 Rake::Task['assets:precompile'].enhance do
   AssetPrecompression.call(Rails.application.assets)
 end
+
+Rake::Task['assets:clean'].enhance do
+  AssetPrecompression.clean(Rails.application.assets.config.output_path)
+end

@@ -40,4 +40,44 @@ describe AssetPrecompression do
       assert_equal 2, config.output_path.glob('*.gz').size
     end
   end
+
+  it 'Propshaftが残した世代だけに圧縮ファイルを揃える' do
+    Dir.mktmpdir do |root|
+      output = Pathname(root)
+      config = Rails.application.config.assets.dup
+      config.paths = []
+      config.output_path = output
+      assets = Propshaft::Assembly.new(config)
+      unrelated = output.join('application-admin-12345678.css.gz')
+      unrelated.write('other')
+
+      %w[css js].each do |ext|
+        3.times do |index|
+          path = output.join("application-0000000#{index}.#{ext}")
+          path.write('asset')
+          FileUtils.touch(path, mtime: (index + 2).hours.ago.to_time)
+          File.binwrite("#{path}.gz", Zlib.gzip('asset'))
+        end
+      end
+
+      assets.processor.clean(2)
+      AssetPrecompression.clean(output)
+
+      %w[css js].each do |ext|
+        assert_path_exists output.join("application-00000000.#{ext}.gz")
+        assert_path_exists output.join("application-00000001.#{ext}.gz")
+        refute_path_exists output.join("application-00000002.#{ext}.gz")
+      end
+      assert_path_exists unrelated
+
+      # 保持期間内の元ファイルに対し、圧縮ファイルだけが期限切れの場合。
+      source = output.join('application-00000000.css')
+      FileUtils.touch(source)
+      FileUtils.touch("#{source}.gz", mtime: 2.hours.ago.to_time)
+      assets.processor.clean(0)
+      AssetPrecompression.clean(output)
+
+      assert_equal source.binread, Zlib.gunzip(File.binread("#{source}.gz"))
+    end
+  end
 end
