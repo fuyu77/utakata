@@ -1,0 +1,4 @@
+#!/usr/bin/env ruby
+ARGV.unshift('test')
+
+load File.expand_path('rails', __dir__)
