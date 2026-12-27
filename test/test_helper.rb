@@ -16,3 +16,7 @@ Minitest::Spec.register_spec_type(//, ActiveSupport::TestCase)
 Minitest::Spec.register_spec_type(ActionDispatch::IntegrationTest) do |description|
   description.is_a?(Class) && description < ActionController::Base
 end
+
+Minitest::Spec.register_spec_type(ActionView::TestCase) do |description|
+  description.is_a?(Module) && description.name&.end_with?('Helper')
+end

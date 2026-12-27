@@ -23,5 +23,22 @@ describe Posts::SearchController do
 
       assert_redirected_to users_path
     end
+
+    it 'キーワードに一致してもブロックした作者の短歌を除く' do
+      viewer = users(:hanako)
+      viewer.block_user!(users(:taro))
+      sign_in viewer
+
+      get posts_search_index_path(keyword: '歌')
+
+      assert_includes response.body, posts(:hanako_first).tanka
+      assert_not_includes response.body, posts(:taro_first).tanka
+    end
+
+    it '未ログインならログイン画面に移動する' do
+      get posts_search_index_path(keyword: '歌')
+
+      assert_redirected_to new_user_session_path
+    end
   end
 end

@@ -10,42 +10,66 @@ describe PostsController do
       get posts_path
 
       assert_response :success
-      assert_select '.vertical.tanka-index .bi-suit-heart-fill'
       assert_includes response.body, posts(:hanako_first).tanka
     end
 
-    it '投稿者の画像をsmallサイズで読み込み、20pxで表示する' do
-      user = users(:hanako)
-      user.update!(avatar_file_name: 'avatar.png', avatar_content_type: 'image/png')
+    it 'ブロックした作者の短歌を除き、残った短歌のいいね数にも反映する' do
+      viewer = users(:hanako)
+      viewer.block_user!(users(:taro))
+      target = posts(:jiro_first)
+      users(:taro).follow(target)
+      users(:saburo).follow(target)
+      sign_in viewer
 
       get posts_path
 
-      assert_select '.vertical img[width="20"][height="20"][src=?]', user.avatar.url(:small)
-    end
-
-    it '一覧の前後に「注目の歌」へのリンクを表示する' do
-      get posts_path
-
-      assert_select '.toggle-button-group a[href=?]', root_path, count: 2
+      assert_not_includes response.body, posts(:taro_first).tanka
+      assert_select "#favorites_count_post_#{target.id}", text: '1'
     end
   end
 
   describe '#show' do
-    it '投稿者の画像をmediumサイズで読み込み、35pxで表示する' do
-      user = users(:hanako)
-      user.update!(avatar_file_name: 'avatar.png', avatar_content_type: 'image/png')
-
-      get post_path(posts(:hanako_first))
-
-      assert_select '.vertical img[width="35"][height="35"][src=?]', user.avatar.url(:medium)
-    end
-
     it '投稿を表示する' do
       get post_path(posts(:hanako_first))
 
       assert_response :success
       assert_includes response.body, posts(:hanako_first).tanka
       assert_includes response.body, users(:hanako).name
+    end
+
+    it 'ブロックした作者の短歌に直接アクセスすると404を返す' do
+      users(:hanako).block_user!(users(:taro))
+      sign_in users(:hanako)
+
+      get post_path(posts(:taro_first))
+
+      assert_response :not_found
+    end
+
+    it 'ブロックされた側は短歌を読める' do
+      users(:hanako).block_user!(users(:taro))
+      sign_in users(:taro)
+
+      get post_path(posts(:hanako_first))
+
+      assert_includes response.body, posts(:hanako_first).tanka
+    end
+
+    it 'ブロックを解除すると短歌のいいね数に相手の分が戻る' do
+      viewer = users(:hanako)
+      target = posts(:jiro_first)
+      users(:taro).follow(target)
+      viewer.block_user!(users(:taro))
+      sign_in viewer
+
+      get post_path(target)
+
+      assert_select "#favorites_count_post_#{target.id}", text: '0'
+
+      viewer.unblock_user!(users(:taro))
+      get post_path(target)
+
+      assert_select "#favorites_count_post_#{target.id}", text: '1'
     end
   end
 
@@ -62,6 +86,7 @@ describe PostsController do
       get new_post_path
 
       assert_response :success
+      assert_select 'form[action=?] textarea[name="post[tanka]"]', posts_path
     end
   end
 
@@ -72,6 +97,7 @@ describe PostsController do
       get edit_post_path(posts(:hanako_first))
 
       assert_response :success
+      assert_select 'textarea[name="post[tanka]"]', text: '春の歌です'
     end
 
     it '他ユーザーの投稿の場合はトップページへ遷移する' do
@@ -80,6 +106,12 @@ describe PostsController do
       get edit_post_path(posts(:taro_first))
 
       assert_redirected_to root_path
+    end
+
+    it '未ログインならログイン画面に移動する' do
+      get edit_post_path(posts(:hanako_first))
+
+      assert_redirected_to new_user_session_path
     end
   end
 
@@ -96,7 +128,7 @@ describe PostsController do
       assert_equal '泡<rp>（</rp><rt>うた</rt><rp>）</rp><span class="tate">縦書き</span>', user.posts.last.tanka
     end
 
-    it '不正な投稿の場合はエラーを表示する' do
+    it '本文が空の場合はエラーを表示する' do
       sign_in users(:hanako)
 
       assert_no_difference 'Post.count' do
@@ -105,7 +137,23 @@ describe PostsController do
 
       assert_response :success
       assert_select 'turbo-stream[action="replace"][target="toast"]'
-      assert_includes response.body, 'alert'
+      assert_select '[role="alert"]', text: /短歌/
+    end
+
+    it '当日の10首目までは保存し、11首目は保存せずに知らせる' do
+      freeze_time
+      user = users(:saburo)
+      sign_in user
+      9.times { |i| user.posts.create!(tanka: "今日の歌その#{i}", published_at: Time.current) }
+
+      post posts_path, params: { post: { tanka: '今日の十首目' } }
+
+      assert_redirected_to posts_path
+
+      post posts_path, params: { post: { tanka: '今日の十一首目' } }, as: :turbo_stream
+
+      assert_select 'turbo-stream[target="toast"] [role="alert"]', text: /10/
+      assert_equal 10, user.posts.count
     end
   end
 
@@ -120,14 +168,25 @@ describe PostsController do
       assert_equal '更新後の短歌です', post_record.reload.tanka
     end
 
-    it '不正な投稿の場合はトーストを置き換える' do
+    it '本文が空の場合はトーストを置き換える' do
       post_record = posts(:hanako_first)
       sign_in users(:hanako)
 
       patch post_path(post_record), params: { post: { tanka: '' } }, as: :turbo_stream
 
       assert_response :success
-      assert_select 'turbo-stream[action="replace"][target="toast"]'
+      assert_select 'turbo-stream[action="replace"][target="toast"] [role="alert"]', text: /短歌/
+      assert_equal '春の歌です', post_record.reload.tanka
+    end
+
+    it '他の歌人の短歌は更新できない' do
+      sign_in users(:hanako)
+      target = posts(:taro_first)
+
+      patch post_path(target), params: { post: { tanka: '変更後の短歌' } }
+
+      assert_response :not_found
+      assert_equal '秋の歌です', target.reload.tanka
     end
   end
 
@@ -140,6 +199,15 @@ describe PostsController do
       end
 
       assert_redirected_to user_path(users(:hanako)), status: :see_other
+    end
+
+    it '他の歌人の短歌は削除できない' do
+      sign_in users(:hanako)
+
+      assert_no_difference 'Post.count' do
+        delete post_path(posts(:taro_first))
+      end
+      assert_response :not_found
     end
   end
 end

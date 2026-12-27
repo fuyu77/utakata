@@ -16,15 +16,14 @@ describe Users::ConfirmationsController do
       user = User.new(name: '未確認ユーザー', email: 'unconfirmed@example.com', password: 'password')
       user.skip_confirmation_notification!
       user.save!
-      user.send(:generate_confirmation_token)
-      token = user.instance_variable_get(:@raw_confirmation_token)
-      user.save!(validate: false)
 
-      get user_confirmation_path(confirmation_token: token)
+      get user_confirmation_path(confirmation_token: user.confirmation_token)
 
       assert_redirected_to root_path
       assert_predicate user.reload, :confirmed?
-      assert_equal user.id, controller.current_user.id
+      get edit_user_registration_path
+
+      assert_select 'input[name="user[email]"][value=?]', user.email
     end
   end
 

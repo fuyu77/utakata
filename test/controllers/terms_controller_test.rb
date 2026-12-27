@@ -4,7 +4,7 @@ require 'test_helper'
 
 describe TermsController do
   describe '#index' do
-    it 'ページを表示する' do
+    it '利用規約を表示する' do
       get terms_path
 
       assert_response :success

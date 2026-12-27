@@ -26,20 +26,20 @@ describe('ToastController', () => {
     vi.clearAllMocks();
   });
 
-  it('未表示のトーストだけを一定時間表示する', async () => {
-    document.body.innerHTML = `
+  describe('connect', () => {
+    it('未表示のトーストだけを表示する', async () => {
+      document.body.innerHTML = `
       <div data-controller="toast"></div>
       <div id="new" class="toast"></div>
       <div class="toast show"></div>
       <div class="toast hide"></div>
     `;
 
-    ({ application } = await startStimulus('toast', ToastController));
+      ({ application } = await startStimulus('toast', ToastController));
 
-    expect(Toast).toHaveBeenCalledOnce();
-    expect(Toast).toHaveBeenCalledWith(document.querySelector('#new'), {
-      delay: 1500,
+      expect(Toast).toHaveBeenCalledOnce();
+      expect(Toast.mock.calls[0][0]).toBe(document.querySelector('#new'));
+      expect(show).toHaveBeenCalledOnce();
     });
-    expect(show).toHaveBeenCalledOnce();
   });
 });

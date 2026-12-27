@@ -4,7 +4,7 @@ require 'test_helper'
 
 describe DonationsController do
   describe '#index' do
-    it 'ページを表示する' do
+    it '寄付のお願いを表示する' do
       get donations_path
 
       assert_response :success

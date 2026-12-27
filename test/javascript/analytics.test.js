@@ -5,7 +5,7 @@ function visit(url) {
   document.dispatchEvent(new CustomEvent('turbo:load', { detail: { url } }));
 }
 
-describe('Google Analytics', () => {
+describe('turbo:load 時の Google Analytics', () => {
   beforeEach(() => {
     delete window.dataLayer;
   });
@@ -22,7 +22,7 @@ describe('Google Analytics', () => {
     expect(Array.from(window.dataLayer[0])).toEqual(['js', expect.any(Date)]);
   });
 
-  it('自動送信を無効にして初回表示とTurbo遷移のページビューを送る', () => {
+  it('自動送信を無効にして初回表示とTurbo遷移のページビューをキューに入れる', () => {
     const urls = ['https://utakatanka.jp/', 'https://utakatanka.jp/posts/1'];
 
     for (const url of urls) visit(url);

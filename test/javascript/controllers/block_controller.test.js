@@ -25,19 +25,21 @@ describe('BlockController', () => {
     vi.clearAllMocks();
   });
 
-  it('ブロックに成功したら以前の短歌や通知が復元されないようTurboのキャッシュを消す', () => {
-    element.dispatchEvent(
-      new CustomEvent('turbo:submit-end', { detail: { success: true } }),
-    );
+  describe('clearCache', () => {
+    it('ブロックに成功したらTurboのキャッシュを消す', () => {
+      element.dispatchEvent(
+        new CustomEvent('turbo:submit-end', { detail: { success: true } }),
+      );
 
-    expect(clear).toHaveBeenCalledOnce();
-  });
+      expect(clear).toHaveBeenCalledOnce();
+    });
 
-  it('ブロックに失敗したらTurboのキャッシュを残す', () => {
-    element.dispatchEvent(
-      new CustomEvent('turbo:submit-end', { detail: { success: false } }),
-    );
+    it('ブロックに失敗したらTurboのキャッシュを残す', () => {
+      element.dispatchEvent(
+        new CustomEvent('turbo:submit-end', { detail: { success: false } }),
+      );
 
-    expect(clear).not.toHaveBeenCalled();
+      expect(clear).not.toHaveBeenCalled();
+    });
   });
 });
