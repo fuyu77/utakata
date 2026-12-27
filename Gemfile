@@ -5,7 +5,6 @@ source 'https://rubygems.org'
 gem 'bootsnap', require: false
 gem 'csv'
 gem 'devise'
-gem 'jsbundling-rails'
 gem 'kaminari'
 gem 'kt-paperclip'
 gem 'pg'
