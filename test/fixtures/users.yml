@@ -1,23 +1,26 @@
 hanako:
-  name: 山田花子
+  name: 水野花子
+  profile: 日々のことを一日一首。
   email: hanako@example.com
   encrypted_password: <%= Devise::Encryptor.digest(User, "password") %>
   confirmed_at: <%= Time.current %>
 
 taro:
-  name: 佐藤太郎
+  name: 川辺太郎
+  profile: 海のそばで暮らしています。
   email: taro@example.com
   encrypted_password: <%= Devise::Encryptor.digest(User, "password") %>
   confirmed_at: <%= Time.current %>
 
 jiro:
-  name: 鈴木次郎
+  name: 森次郎
+  profile: 散歩と古本と短歌。
   email: jiro@example.com
   encrypted_password: <%= Devise::Encryptor.digest(User, "password") %>
   confirmed_at: <%= Time.current %>
 
 saburo:
-  name: 高橋三郎
+  name: 三郎
   email: saburo@example.com
   encrypted_password: <%= Devise::Encryptor.digest(User, "password") %>
   confirmed_at: <%= Time.current %>

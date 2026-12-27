@@ -11,7 +11,7 @@ describe('PostController', () => {
   beforeEach(async () => {
     document.body.innerHTML = `
       <div data-controller="post">
-        <textarea data-post-target="input">春<tate>一</tate></textarea>
+        <textarea data-post-target="input"><tate>12</tate>時のチャイムが鳴れば</textarea>
         <div data-post-target="preview"></div>
       </div>
     `;
@@ -24,17 +24,19 @@ describe('PostController', () => {
 
   describe('initialize', () => {
     it('初期表示で縦中横の記法をプレビューへ反映する', () => {
-      expect(preview.innerHTML).toBe('春<span class="tate">一</span>');
+      expect(preview.innerHTML).toBe(
+        '<span class="tate">12</span>時のチャイムが鳴れば',
+      );
     });
   });
 
   describe('input', () => {
     it('入力欄の内容を読み書きする', () => {
-      input.value = '春の歌';
-      expect(controller.input).toBe('春の歌');
+      input.value = '春の駅改札越しに手を振れば';
+      expect(controller.input).toBe('春の駅改札越しに手を振れば');
 
-      controller.input = '夏の歌';
-      expect(input.value).toBe('夏の歌');
+      controller.input = '春の駅改札越しに手を振った';
+      expect(input.value).toBe('春の駅改札越しに手を振った');
     });
   });
 
@@ -59,14 +61,14 @@ describe('PostController', () => {
   });
 
   describe('ruby', () => {
-    it('選択範囲をruby要素で囲み、ルビの入力位置へ移動する', () => {
-      input.value = '春の歌';
+    it('選択した文字にルビを付けてプレビューに反映し、読みの入力位置にカーソルを移す', () => {
+      input.value = '春の駅';
       input.setSelectionRange(0, 1);
 
       controller.ruby();
 
-      expect(input.value).toBe('<ruby>春<rt></rt></ruby>の歌');
-      expect(preview.innerHTML).toBe('<ruby>春<rt></rt></ruby>の歌');
+      expect(input.value).toBe('<ruby>春<rt></rt></ruby>の駅');
+      expect(preview.innerHTML).toBe('<ruby>春<rt></rt></ruby>の駅');
       expect(input.selectionStart).toBe(11);
       expect(document.activeElement).toBe(input);
     });

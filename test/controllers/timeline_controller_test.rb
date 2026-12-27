@@ -6,7 +6,7 @@ describe TimelineController do
   include Devise::Test::IntegrationHelpers
 
   describe '#index' do
-    it '自分とフォロー中のユーザーの投稿を表示する' do
+    it '「フォロー中」には自分とフォローしている歌人の短歌だけを表示する' do
       user = users(:hanako)
       user.follow(users(:taro))
       sign_in user
@@ -18,7 +18,7 @@ describe TimelineController do
       assert_not_includes response.body, posts(:jiro_first).tanka
     end
 
-    it 'フォロー中でもブロックした歌人の投稿は表示しない' do
+    it 'フォローしていてもブロックした歌人の短歌は表示しない' do
       viewer = users(:hanako)
       viewer.follow(users(:taro))
       viewer.block_user!(users(:taro))

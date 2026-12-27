@@ -6,7 +6,7 @@ describe Users::SearchController do
   include Devise::Test::IntegrationHelpers
 
   describe '#index' do
-    it 'ユーザーを名前で検索する' do
+    it '名前にキーワードを含む歌人だけを表示する' do
       sign_in users(:hanako)
 
       get users_search_index_path(keyword: '太郎')
@@ -22,7 +22,7 @@ describe Users::SearchController do
       assert_redirected_to new_user_session_path
     end
 
-    it 'ブロックした歌人も名前で検索して歌人ページを開ける' do
+    it 'ブロックした歌人も名前で検索できるが、短歌は表示しない' do
       users(:hanako).block_user!(users(:taro))
       sign_in users(:hanako)
 

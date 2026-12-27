@@ -12,7 +12,7 @@ describe Followable do
       assert_equal 1, author.followers_count
     end
 
-    it '指定された歌人を除いて人数を返す' do
+    it '指定した歌人をフォロワー数から除く' do
       author = users(:hanako)
       users(:taro).follow(author)
       users(:jiro).follow(author)

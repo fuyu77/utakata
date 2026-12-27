@@ -44,7 +44,7 @@ describe AssetPrecompression do
   end
 
   describe '.clean' do
-    it 'Propshaftが残した世代だけに圧縮ファイルを揃える' do
+    it '古い世代の圧縮ファイルを削除し、現行の世代と対象外のファイルは残す' do
       Dir.mktmpdir do |root|
         output = Pathname(root)
         config = Rails.application.config.assets.dup
@@ -72,10 +72,19 @@ describe AssetPrecompression do
           refute_path_exists output.join("application-00000002.#{ext}.gz")
         end
         assert_path_exists unrelated
+      end
+    end
 
-        # 保持期間内の元ファイルに対し、圧縮ファイルだけが期限切れの場合。
+    it '元のCSSが残っていれば、期限切れで消えた圧縮ファイルを作り直す' do
+      Dir.mktmpdir do |root|
+        output = Pathname(root)
+        config = Rails.application.config.assets.dup
+        config.paths = []
+        config.output_path = output
+        assets = Propshaft::Assembly.new(config)
         source = output.join('application-00000000.css')
-        FileUtils.touch(source)
+        source.write('body { color: black }')
+        File.binwrite("#{source}.gz", Zlib.gzip('old'))
         FileUtils.touch("#{source}.gz", mtime: 2.hours.ago.to_time)
         assets.processor.clean(0)
         AssetPrecompression.clean(output)

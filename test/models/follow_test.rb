@@ -4,11 +4,11 @@ require 'test_helper'
 
 describe Follow do
   describe '#follower' do
-    it 'フォローといいねの操作元をどちらも歌人として取得する' do
+    it 'フォローした歌人といいねした歌人をそれぞれ取得できる' do
       user = users(:hanako)
 
       assert_equal user, user.follow(users(:taro)).reload.follower
-      assert_equal user, user.follow(posts(:taro_first)).reload.follower
+      assert_equal users(:jiro), users(:jiro).follow(posts(:taro_first)).reload.follower
     end
   end
 

@@ -15,7 +15,7 @@ describe Follower do
       assert_not follow.read?
     end
 
-    it '短歌にいいねすると作者宛ての未読通知を保存する' do
+    it '短歌にいいねすると、詠んだ歌人宛てに未読通知を保存する' do
       post = posts(:taro_first)
       like = user.follow(post).reload
 
@@ -49,7 +49,7 @@ describe Follower do
   end
 
   describe '#following?' do
-    it '作者をフォローしても短歌はいいね済みにならない' do
+    it '歌人をフォローしても、その歌人の短歌はいいね済みにならない' do
       user.follow(other)
 
       assert user.following?(other)
@@ -58,7 +58,7 @@ describe Follower do
   end
 
   describe '#following_by_type' do
-    it '歌人と短歌を指定した種類ごとに返す' do
+    it '種類に応じてフォロー中の歌人またはいいねした短歌を返す' do
       post = posts(:taro_first)
       user.follow(other)
       user.follow(post)
@@ -69,12 +69,18 @@ describe Follower do
   end
 
   describe '#following_by_type_count' do
-    it '歌人の件数にはいいねを含めず、除外対象を指定するとその歌人を引く' do
+    it 'フォロー数に短歌へのいいねは含めない' do
       user.follow(other)
       user.follow(users(:jiro))
       user.follow(posts(:taro_first))
 
       assert_equal 2, user.following_by_type_count('User')
+    end
+
+    it '指定した歌人をフォロー数から除く' do
+      user.follow(other)
+      user.follow(users(:jiro))
+
       assert_equal 1, user.following_by_type_count('User', excluding: [other.id])
     end
   end
@@ -90,7 +96,7 @@ describe Follower do
       assert user.following?(posts(:taro_first))
     end
 
-    it 'いいねを取り消しても作者へのフォローは残る' do
+    it 'いいねを取り消しても、その短歌を詠んだ歌人へのフォローは残る' do
       user.follow(other)
       post = posts(:taro_first)
       user.follow(post)

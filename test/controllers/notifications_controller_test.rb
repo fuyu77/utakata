@@ -6,26 +6,35 @@ describe NotificationsController do
   include Devise::Test::IntegrationHelpers
 
   describe '#index' do
-    it 'フォローされた歌人に相手の名前とリンクを表示して既読にする' do
-      follow = users(:taro).follow(users(:hanako))
+    it 'フォローの通知から相手の歌人ページを開ける' do
+      users(:taro).follow(users(:hanako))
       sign_in users(:hanako)
 
       get notifications_path
 
       assert_response :success
       assert_select 'a[href=?]', user_path(users(:taro)), text: users(:taro).name
-      assert_predicate follow.reload, :read?
     end
 
-    it '作者にいいねした歌人と対象の短歌を表示して既読にする' do
+    it 'いいねの通知では歌人名から歌人ページ、短歌の冒頭5文字から「いいねした人」を開ける' do
       target = posts(:hanako_first)
-      like = users(:taro).follow(target)
+      users(:taro).follow(target)
       sign_in users(:hanako)
 
       get notifications_path
 
       assert_select 'a[href=?]', user_path(users(:taro)), text: users(:taro).name
-      assert_select 'a[href=?]', posts_post_followers_path(target), text: /春の歌です/
+      assert_select 'a[href=?]', posts_post_followers_path(target), text: '春の駅改札…'
+    end
+
+    it '通知を開くと自分宛てのフォローといいねがどちらも既読になる' do
+      follow = users(:taro).follow(users(:hanako))
+      like = users(:jiro).follow(posts(:hanako_first))
+      sign_in users(:hanako)
+
+      get notifications_path
+
+      assert_predicate follow.reload, :read?
       assert_predicate like.reload, :read?
     end
 
@@ -45,7 +54,7 @@ describe NotificationsController do
       assert_redirected_to new_user_session_path
     end
 
-    it 'ブロック中の相手からのいいねは非表示かつ未読のまま残し、他の通知だけを既読にする' do
+    it 'ブロックした歌人からの通知は隠し、他の歌人からの通知だけを既読にする' do
       user = users(:hanako)
       hidden = users(:taro).follow(posts(:hanako_first))
       visible = users(:jiro).follow(user)
@@ -59,7 +68,7 @@ describe NotificationsController do
       assert_predicate visible.reload, :read?
     end
 
-    it 'ブロック解除後は以前の通知も表示し、既読にする' do
+    it 'ブロックを解除すると、ブロック中に届いたいいねも表示して既読にする' do
       user = users(:hanako)
       user.block_user!(users(:taro))
       hidden = users(:taro).follow(posts(:hanako_first))

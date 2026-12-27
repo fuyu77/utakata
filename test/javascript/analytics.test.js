@@ -22,8 +22,8 @@ describe('turbo:load 時の Google Analytics', () => {
     expect(Array.from(window.dataLayer[0])).toEqual(['js', expect.any(Date)]);
   });
 
-  it('自動送信を無効にして初回表示とTurbo遷移のページビューをキューに入れる', () => {
-    const urls = ['https://utakatanka.jp/', 'https://utakatanka.jp/posts/1'];
+  it('初回表示とTurbo遷移のどちらでもページビューの自動送信を無効にする', () => {
+    const urls = ['https://utakatanka.jp/', 'https://utakatanka.jp/tanka/123'];
 
     for (const url of urls) visit(url);
 
@@ -37,6 +37,13 @@ describe('turbo:load 時の Google Analytics', () => {
         { page_location: url, send_page_view: false },
       ]);
     }
+  });
+
+  it('初回表示とTurbo遷移でそれぞれのURLのページビューを1回ずつ記録する', () => {
+    const urls = ['https://utakatanka.jp/', 'https://utakatanka.jp/tanka/123'];
+    for (const url of urls) visit(url);
+
+    const commands = window.dataLayer.map((command) => Array.from(command));
     expect(commands.filter(([command]) => command === 'event')).toEqual(
       urls.map((url) => [
         'event',

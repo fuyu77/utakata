@@ -12,8 +12,8 @@ describe Users::ConfirmationsController do
       assert_redirected_to root_path
     end
 
-    it '確認トークンが正しい場合はユーザーを確認済みにしてログインする' do
-      user = User.new(name: '未確認ユーザー', email: 'unconfirmed@example.com', password: 'password')
+    it '確認用のリンクを開くとメールアドレスが確認済みになり、自動でログインする' do
+      user = User.new(name: '小川みどり', email: 'unconfirmed@example.com', password: 'password')
       user.skip_confirmation_notification!
       user.save!
 

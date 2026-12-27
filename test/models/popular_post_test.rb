@@ -40,24 +40,28 @@ describe PopularPost do
   describe '.refresh!' do
     let(:now) { Time.zone.local(2026, 8, 15, 12) }
 
-    it 'いいねの多い順に並べ、同じ作者からは最多の一首だけを選ぶ' do
-      first = posts(:hanako_first)
-      second = posts(:hanako_second)
-      third = posts(:taro_first)
-      first.update!(created_at: now - 3.days)
-      second.update!(created_at: now - 2.days)
-      third.update!(created_at: now - 1.day)
-
-      like(:jiro, first, now)
-      like(:jiro, second, now)
-      like(:saburo, second, now)
-      like(:jiro, third, now)
-      like(:saburo, third, now)
-      like(:hanako, third, now)
+    it '「注目の歌」はいいね数の多い順に並べる' do
+      spring = posts(:hanako_first)
+      autumn = posts(:taro_first)
+      like(:jiro, spring, now)
+      like(:jiro, autumn, now)
+      like(:saburo, autumn, now)
 
       PopularPost.refresh!(now:)
 
-      assert_equal [third.id, second.id], PopularPost.order(:position).pluck(:post_id)
+      assert_equal [autumn.id, spring.id], PopularPost.order(:position).pluck(:post_id)
+    end
+
+    it '同じ歌人の短歌が複数あるときは、いいね数が最も多い一首だけを選ぶ' do
+      spring = posts(:hanako_first)
+      summer = posts(:hanako_second)
+      like(:jiro, spring, now)
+      like(:jiro, summer, now)
+      like(:saburo, summer, now)
+
+      PopularPost.refresh!(now:)
+
+      assert_equal [summer.id], PopularPost.pluck(:post_id)
     end
 
     it 'いいね数が同じなら先に投稿された短歌を優先する' do
@@ -82,7 +86,7 @@ describe PopularPost do
       assert_equal [posts(:hanako_first).id], PopularPost.pluck(:post_id)
     end
 
-    it '相手の短歌に7日前にいいねしていたらお返しを除き、7日を1秒過ぎていれば数える' do
+    it '過去7日以内にいいねを送り合った歌人からのいいねは集計しない' do
       like(:hanako, posts(:taro_first), now - 7.days)
       like(:jiro, posts(:taro_first), now - 7.days - 1.second)
       like(:taro, posts(:hanako_first), now - 1.hour)
