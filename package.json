@@ -14,10 +14,7 @@
     "striptags": "^3.2.0"
   },
   "devDependencies": {
-    "@babel/core": "^8.1.9",
-    "@babel/preset-env": "^8.1.5",
     "@biomejs/biome": "2.6.11",
-    "babel-loader": "^10.1.1",
     "jsdom": "^31.3.0",
     "purgecss-webpack-plugin": "^9.1.0",
     "vitest": "^5.1.2",
@@ -30,10 +27,5 @@
     "format": "biome format --write",
     "lint": "biome check --error-on-warnings",
     "test": "vitest run"
-  },
-  "babel": {
-    "presets": [
-      "@babel/preset-env"
-    ]
   }
 }
